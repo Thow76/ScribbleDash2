@@ -279,10 +279,10 @@ Organize by feature with clear layer separation, plus a `core/` package for shar
 
 * **Data**: repositories, mappers, DTOs
 * **Domain**: use-cases/interactors, business logic
-* **Presentation**: ViewModels, Composables
+* **Presentation**: ViewModels, Composables (keep each Composable in its own file unless a group truly shares context)
 * **Core**: theming, navigation, DI, utilities
 
-### ↔️ Unidirectional Data Flow & SOLID Principles
+### ↔️ Unidirectional Data Flow & SOLID Principles Unidirectional Data Flow & SOLID Principles
 
 * **Unidirectional data flow:** Events flow one-way—UI events are sent to the ViewModel, ViewModel updates `StateFlow`, Composables observe StateFlow and render UI, then generate new events.
 * **SOLID principles:**
@@ -356,4 +356,14 @@ Organize by feature with clear layer separation, plus a `core/` package for shar
 * **Strings** in `strings.xml` with comments for translators.
 * **Font scaling** tested via `LocalConfiguration`.
 
+### ⚡ Performance Guidelines
 
+* **Lazy lists** (`LazyColumn`/`LazyRow`) for long content.
+* **Avoid unnecessary recomposition**: use `remember`, `derivedStateOf`.
+* **Bitmap caching** for reference images.
+
+### 🏷️ Release Process
+
+* **Versioning**: follow Semantic Versioning (`MAJOR.MINOR.PATCH`).
+* **Changelog**: maintain `CHANGELOG.md` with date-stamped entries.
+* **Play Store** pipeline: Git tag → build → staging → production rollout.
