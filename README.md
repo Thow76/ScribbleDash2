@@ -282,6 +282,17 @@ Organize by feature with clear layer separation, plus a `core/` package for shar
 * **Presentation**: ViewModels, Composables
 * **Core**: theming, navigation, DI, utilities
 
+### ↔️ Unidirectional Data Flow & SOLID Principles
+
+* **Unidirectional data flow:** Events flow one-way—UI events are sent to the ViewModel, ViewModel updates `StateFlow`, Composables observe StateFlow and render UI, then generate new events.
+* **SOLID principles:**
+
+    * **Single Responsibility:** each class/module has one reason to change.
+    * **Open/Closed:** code is open for extension, closed for modification.
+    * **Liskov Substitution:** interfaces and implementations are replaceable.
+    * **Interface Segregation:** clients depend only on needed methods.
+    * **Dependency Inversion:** high-level modules define abstractions, low-level modules implement.
+
 ### 🚀 Navigation
 
 * **Centralized** in `NavigationRoot.kt`, hosting a single `NavHost`.
@@ -339,5 +350,10 @@ Organize by feature with clear layer separation, plus a `core/` package for shar
 * **Exception flows** bubble up to ViewModel and exposed in `UiState.error`.
 * **Logging** via a centralized `Logger.log()` wrapper over Timber/Crashlytics.
 
+### ♿ Accessibility & i18n
+
+* **Content descriptions** on all interactive elements.
+* **Strings** in `strings.xml` with comments for translators.
+* **Font scaling** tested via `LocalConfiguration`.
 
 
