@@ -1,0 +1,102 @@
+package com.example.scribbledash2.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.scribbledash2.features.home.presentation.HomeScreen
+
+/**
+ * Defines the available navigation destinations in the app
+ */
+sealed class Screen(val route: String) {
+    object Home : Screen("home")
+    object DifficultySelection : Screen("difficulty_selection")
+    object Draw : Screen("draw/{difficulty}")
+
+    // Helper method for creating parameterized routes
+    fun createRoute(vararg params: String): String {
+        return buildString {
+            append(route)
+            params.forEach { param ->
+                route.replace("{$param}", param)
+            }
+        }
+    }
+}
+
+/**
+ * Extension function to navigate to the Home screen
+ */
+fun NavHostController.navigateToHome() {
+    this.navigate(Screen.Home.route) {
+        // Pop up to the home destination and remove everything else from back stack
+        popUpTo(Screen.Home.route) { inclusive = true }
+    }
+}
+
+/**
+ * Extension function to navigate to the Difficulty Selection screen
+ */
+fun NavHostController.navigateToDifficultySelection() {
+    this.navigate(Screen.DifficultySelection.route)
+}
+
+/**
+ * Extension function to navigate to the Draw screen with difficulty parameter
+ */
+fun NavHostController.navigateToDraw(difficulty: String) {
+    this.navigate(Screen.Draw.route.replace("{difficulty}", difficulty))
+}
+
+/**
+ * Main navigation component for the Scribble Dash app
+ */
+@Composable
+fun NavigationRoot(
+    navController: NavHostController = rememberNavController()
+) {
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Home.route
+    ) {
+        composable(route = Screen.Home.route) {
+            HomeScreen(
+                onGameModeSelected = {
+                    // Will navigate to difficulty selection when implemented
+                    // For now, just print a log message
+                    println("Game mode selected - navigation to difficulty screen to be implemented")
+                }
+            )
+        }
+
+        // DifficultySelectionScreen and DrawScreen routes are commented out
+        // until these screens are implemented
+
+        /*
+        composable(route = Screen.DifficultySelection.route) {
+            DifficultySelectionScreen(
+                onDifficultySelected = { difficulty ->
+                    navController.navigateToDraw(difficulty)
+                },
+                onCloseClicked = {
+                    navController.navigateToHome()
+                }
+            )
+        }
+
+        composable(
+            route = Screen.Draw.route
+        ) { backStackEntry ->
+            val difficulty = backStackEntry.arguments?.getString("difficulty") ?: "beginner"
+            DrawScreen(
+                difficulty = difficulty,
+                onCloseClicked = {
+                    navController.navigateToHome()
+                }
+            )
+        }
+        */
+    }
+}
