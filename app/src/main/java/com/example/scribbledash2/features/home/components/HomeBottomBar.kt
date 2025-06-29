@@ -11,6 +11,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.example.scribbledash2.R
 
 /**
  * Bottom navigation bar with Home and Secondary buttons
@@ -27,7 +29,7 @@ fun HomeBottomBar(
             IconButton(onClick = onSecondaryButtonClicked) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
-                    contentDescription = "Secondary"
+                    contentDescription = stringResource(R.string.secondary)
                 )
             }
             IconButton(onClick = { /* Already on home screen */ }) {
