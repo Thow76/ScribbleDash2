@@ -11,8 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.scribbledash2.R
 import com.example.scribbledash2.features.home.presentation.HomeUiState
 
 /**
@@ -31,15 +35,18 @@ fun HomeContent(
         Spacer(modifier = Modifier.height(48.dp))
 
         Text(
-            text = "Start drawing!",
+            text = stringResource(R.string.start_drawing),
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() }
         )
 
         Text(
-            text = "Select game mode",
+            text = stringResource(R.string.select_game_mode),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(vertical = 8.dp)
+            modifier = Modifier
+                .padding(vertical = 8.dp)
+                .semantics { heading() }
         )
 
         Spacer(modifier = Modifier.height(24.dp))

@@ -12,6 +12,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.example.scribbledash2.R
 
 /**
@@ -26,16 +29,22 @@ fun HomeBottomBar(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            IconButton(onClick = onSecondaryButtonClicked) {
+            IconButton(
+                onClick = onSecondaryButtonClicked,
+                modifier = Modifier.semantics { role = Role.Button }
+            ) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
                     contentDescription = stringResource(R.string.secondary)
                 )
             }
-            IconButton(onClick = { /* Already on home screen */ }) {
+            IconButton(
+                onClick = { /* Already on home screen */ },
+                modifier = Modifier.semantics { role = Role.Button }
+            ) {
                 Icon(
                     imageVector = Icons.Filled.Home,
-                    contentDescription = "Home"
+                    contentDescription = stringResource(R.string.home)
                 )
             }
         }
