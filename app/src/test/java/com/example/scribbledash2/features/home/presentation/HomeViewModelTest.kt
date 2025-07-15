@@ -1,6 +1,7 @@
 package com.example.scribbledash2.features.home.presentation
 
 import com.example.scribbledash2.features.home.state.GameMode
+import com.example.scribbledash2.features.home.state.HomeEvent
 import com.example.scribbledash2.features.home.viewmodel.HomeViewModel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
