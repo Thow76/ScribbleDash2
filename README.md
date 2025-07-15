@@ -186,3 +186,58 @@ This repository contains the requirements and specifications for **Scribble Dash
 ---
 
 *Generated from Milestone 1 and 2 requirement documents.*
+
+## App Architecture and Design Overview
+
+1. **MVVM with StateFlow**
+    - ViewModels manage UI state with `MutableStateFlow` and expose a public `StateFlow` for Composables to observe (e.g., `HomeViewModel`).
+    - UI events are modeled as sealed interfaces (e.g., `DrawingActionUiEvent`) for explicit action handling.
+
+2. **Jetpack Compose UI**
+    - Declarative screens: `HomeScreen`, `DifficultySelectionScreen`, `DrawScreen`.
+    - Screens consume state flows, dispatch events to ViewModels, and leverage Material3 components.
+    - Example: `DrawScreen` uses `Scaffold`, `TopAppBar`, and bottom action components to drive the drawing flow.
+
+3. **Hilt Dependency Injection**
+    - Annotated with `@HiltAndroidApp` and configured via Hilt modules.
+    - Provides singletons like `AssetDrawingsRepository` and `DrawingComparer` in `AppModule`.
+
+4. **Clean Separation of Layers**
+    - **Presentation Layer**
+        - Composables and ViewModels live under `features/<screen>/presentation` and `features/<screen>/viewmodel`.
+    - **Domain Layer**
+        - Drawing comparison logic in `Comparator` and utilities (e.g., `PathNormalizer`).
+    - **Data Layer**
+        - `DrawingsRepositoryInterface` abstracts SVG asset access; implemented by `AssetDrawingsRepository`.
+
+5. **Navigation**
+    - Centralized in `NavigationRoot` with a `NavHost`.
+    - Manages routes for Home, Difficulty, and Draw screens.
+    - `Draw` screen accepts a `difficulty` argument to configure comparison logic.
+
+6. **Drawing Comparison Pipeline**
+    - Normalizes user strokes and example paths.
+    - Renders both to bitmaps, computes pixel coverage, and returns an accuracy percentage.
+    - Keeps scoring logic independent of UI.
+
+7. **Theming and Reusable Components**
+    - Core theme in `core/theme`: color schemes, typography, and `ScribbleDashTheme`.
+    - Shared Composables (e.g., `CustomTopAppBar`, `GradientBackground`) for consistent styling.
+
+8. **Single-Module Gradle Setup**
+    - One `:app` module using Kotlin DSL (`build.gradle.kts`).
+    - Enables Compose, Hilt, and other libraries; declares dependencies and SDK versions.
+
+9. **Extendibility**
+    - Organized package structure:
+      ```
+      features/
+        └── <screen>/
+            ├── components/
+            ├── presentation/
+            ├── state/
+            └── viewmodel/
+      ```  
+    - Domain utilities under `difficultyscreen/domain/drawing/utils` for easy testing and reuse.
+
+---
