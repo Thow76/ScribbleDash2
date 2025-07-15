@@ -15,6 +15,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.scribbledash2.features.home.components.HomeAppBar
 import com.example.scribbledash2.features.home.components.HomeBottomBar
 import com.example.scribbledash2.features.home.components.HomeContent
+import com.example.scribbledash2.features.home.state.HomeEvent
 import com.example.scribbledash2.features.home.viewmodel.HomeViewModel
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 
