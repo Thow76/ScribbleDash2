@@ -1,0 +1,61 @@
+package com.example.scribbledash2.features.difficulty.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.scribbledash2.R
+import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
+
+/**
+ * Main content of the Difficulty Selection screen displaying title, subtitle and difficulty options
+ */
+@Composable
+fun DifficultyContent(
+    uiState: DifficultyUiState,
+    onDifficultySelected: (DifficultyOption) -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top
+    ) {
+        Spacer(modifier = Modifier.height(48.dp))
+
+        Text(
+            text = stringResource(R.string.start_drawing),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() }
+        )
+
+        Text(
+            text = stringResource(R.string.choose_difficulty),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier
+                .padding(vertical = 8.dp)
+                .semantics { heading() }
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Display difficulty options in a horizontal row
+        DifficultyOptionsRow(
+            difficultyOptions = uiState.difficultyOptions,
+            onDifficultySelected = onDifficultySelected
+        )
+    }
+}
