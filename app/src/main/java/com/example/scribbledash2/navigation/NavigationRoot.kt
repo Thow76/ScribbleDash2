@@ -5,6 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.scribbledash2.features.difficulty.presentation.DifficultySelectionScreen
 import com.example.scribbledash2.features.home.presentation.HomeScreen
 
 /**
@@ -64,17 +65,11 @@ fun NavigationRoot(
         composable(route = Screen.Home.route) {
             HomeScreen(
                 onGameModeSelected = {
-                    // Will navigate to difficulty selection when implemented
-                    // For now, just print a log message
-                    println("Game mode selected - navigation to difficulty screen to be implemented")
+                    navController.navigateToDifficultySelection()
                 }
             )
         }
 
-        // DifficultySelectionScreen and DrawScreen routes are commented out
-        // until these screens are implemented
-
-        /*
         composable(route = Screen.DifficultySelection.route) {
             DifficultySelectionScreen(
                 onDifficultySelected = { difficulty ->
@@ -86,6 +81,8 @@ fun NavigationRoot(
             )
         }
 
+        // DrawScreen route is commented out until it's implemented
+        /*
         composable(
             route = Screen.Draw.route
         ) { backStackEntry ->
