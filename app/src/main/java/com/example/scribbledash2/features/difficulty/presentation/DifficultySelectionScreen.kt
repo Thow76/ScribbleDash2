@@ -17,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,15 +48,28 @@ fun DifficultySelectionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { },
+                title = {
+                    // Invisible text for screen readers to announce the screen title
+                    Text(
+                        text = stringResource(R.string.choose_difficulty),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Difficulty Selection Screen"
+                        }
+                    )
+                },
                 actions = {
                     IconButton(
                         onClick = onCloseClicked,
-                        modifier = Modifier.semantics { testTag = "close_button" }
+                        modifier = Modifier
+                            .semantics {
+                                testTag = "close_button"
+                                contentDescription = "Close difficulty selection and return to home screen"
+                            }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.close)
+                            contentDescription = null // Content description is on the parent IconButton
                         )
                     }
                 }

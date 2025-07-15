@@ -12,7 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isContainer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,8 +30,14 @@ fun DifficultyContent(
     uiState: DifficultyUiState,
     onDifficultySelected: (DifficultyOption) -> Unit
 ) {
+    // Add screen reader description for the entire screen
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics {
+                contentDescription = "Difficulty selection screen. Choose between Beginner, Challenging, or Master difficulty."
+                isContainer = true
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
@@ -39,7 +47,10 @@ fun DifficultyContent(
             text = stringResource(R.string.start_drawing),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.semantics { heading() }
+            modifier = Modifier.semantics {
+                heading()
+                contentDescription = "Start drawing heading"
+            }
         )
 
         Text(
@@ -47,15 +58,26 @@ fun DifficultyContent(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier
                 .padding(vertical = 8.dp)
-                .semantics { heading() }
+                .semantics {
+                    heading()
+                    contentDescription = "Choose a difficulty setting subheading"
+                }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Display difficulty options in a horizontal row
-        DifficultyOptionsRow(
-            difficultyOptions = uiState.difficultyOptions,
-            onDifficultySelected = onDifficultySelected
-        )
+        // Group difficulty options in a semantic container for screen readers
+        Column(
+            modifier = Modifier.semantics {
+                contentDescription = "Difficulty options"
+                isContainer = true
+            }
+        ) {
+            // Display difficulty options in a horizontal row
+            DifficultyOptionsRow(
+                difficultyOptions = uiState.difficultyOptions,
+                onDifficultySelected = onDifficultySelected
+            )
+        }
     }
 }

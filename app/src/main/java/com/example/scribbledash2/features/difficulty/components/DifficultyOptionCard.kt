@@ -18,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -34,22 +36,29 @@ fun DifficultyOptionCard(
     difficultyOption: DifficultyOption,
     onDifficultySelected: () -> Unit
 ) {
+    // Define a complete content description for the whole card component
+    val cardDescription = "Select ${difficultyOption.name} difficulty level"
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
+        // Apply padding around the entire component to increase touch target
+        modifier = Modifier.padding(8.dp)
     ) {
         Card(
             modifier = Modifier
-                .size(100.dp)
+                .size(108.dp) // Increased from 100dp to improve touch target size
                 .clip(RoundedCornerShape(12.dp))
-                .clickable(
-                    role = Role.Button,
-                    onClickLabel = difficultyOption.name
-                ) { onDifficultySelected() }
-                .semantics {
-                    contentDescription = "Select ${difficultyOption.name} difficulty"
+                // Replace clickable with semantics onClick for better accessibility
+                .semantics(mergeDescendants = true) {
+                    contentDescription = cardDescription
                     role = Role.Button
-                },
+                    onClick(label = "Select ${difficultyOption.name}") {
+                        onDifficultySelected()
+                        true
+                    }
+                }
+                .clickable { onDifficultySelected() },
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(2.dp, Color(0xFF4CAF50)),
             colors = CardDefaults.cardColors(
@@ -57,10 +66,18 @@ fun DifficultyOptionCard(
             )
         ) {
             Box(
-                modifier = Modifier.size(100.dp),
+                modifier = Modifier.size(108.dp),
                 contentAlignment = Alignment.Center
             ) {
                 // Difficulty level icon or graphic could be placed here in the future
+                // We're clearing inner semantics since the parent has the complete semantics
+                Text(
+                    text = difficultyOption.multiplier.toString() + "×",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.clearAndSetSemantics { }
+                )
             }
         }
 
@@ -69,7 +86,10 @@ fun DifficultyOptionCard(
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp)
+            // Clear individual semantics as the parent Card has complete semantics
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .clearAndSetSemantics { }
         )
     }
 }
