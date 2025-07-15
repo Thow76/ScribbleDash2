@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.scribbledash2.R
-import com.example.scribbledash2.features.home.presentation.GameMode
+import com.example.scribbledash2.features.home.state.GameMode
 
 /**
  * Card component for displaying a game mode with a thick green border

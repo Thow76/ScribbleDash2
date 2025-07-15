@@ -1,4 +1,4 @@
-package com.example.scribbledash2.features.home.presentation
+package com.example.scribbledash2.features.home.state
 
 /**
  * Represents the UI state of the HomeScreen
@@ -25,10 +25,4 @@ data class GameMode(
     }
 }
 
-/**
- * Events that can be triggered from the HomeScreen
- */
-sealed interface HomeEvent {
-    object GameModeSelected : HomeEvent
-    object SecondaryButtonClicked : HomeEvent
-}
+

@@ -1,6 +1,8 @@
-package com.example.scribbledash2.features.home.presentation
+package com.example.scribbledash2.features.home.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.example.scribbledash2.features.home.state.GameMode
+import com.example.scribbledash2.features.home.state.HomeUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +22,7 @@ class HomeViewModel : ViewModel() {
         // Initialize with default game modes
         _uiState.value = HomeUiState(
             isLoading = false,
-            gameModes = listOf(GameMode.OneRoundWonder)
+            gameModes = listOf(GameMode.Companion.OneRoundWonder)
         )
     }
 

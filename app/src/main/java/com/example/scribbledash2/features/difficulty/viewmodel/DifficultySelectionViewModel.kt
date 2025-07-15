@@ -1,4 +1,4 @@
-package com.example.scribbledash2.features.difficulty.presentation
+package com.example.scribbledash2.features.difficulty.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.example.scribbledash2.features.difficulty.state.DifficultyOption
@@ -23,9 +23,9 @@ class DifficultySelectionViewModel : ViewModel() {
         // Initialize with the three difficulty options
         _uiState.value = DifficultyUiState(
             difficultyOptions = listOf(
-                DifficultyOption.BEGINNER,
-                DifficultyOption.CHALLENGING,
-                DifficultyOption.MASTER
+                DifficultyOption.Companion.BEGINNER,
+                DifficultyOption.Companion.CHALLENGING,
+                DifficultyOption.Companion.MASTER
             )
         )
     }

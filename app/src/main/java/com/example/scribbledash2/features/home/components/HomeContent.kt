@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.scribbledash2.R
-import com.example.scribbledash2.features.home.presentation.HomeUiState
+import com.example.scribbledash2.features.home.state.HomeUiState
 
 /**
  * Main content of the Home screen displaying title, subtitle and game mode

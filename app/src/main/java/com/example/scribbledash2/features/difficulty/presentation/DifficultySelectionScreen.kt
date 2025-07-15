@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.scribbledash2.R
 import com.example.scribbledash2.features.difficulty.components.DifficultyContent
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
+import com.example.scribbledash2.features.difficulty.viewmodel.DifficultySelectionViewModel
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 
 /**
