@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.isContainer
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,7 +36,7 @@ fun DifficultyContent(
             .fillMaxSize()
             .semantics {
                 contentDescription = "Difficulty selection screen. Choose between Beginner, Challenging, or Master difficulty."
-                isContainer = true
+                isTraversalGroup = true
             },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
@@ -70,7 +70,7 @@ fun DifficultyContent(
         Column(
             modifier = Modifier.semantics {
                 contentDescription = "Difficulty options"
-                isContainer = true
+                isTraversalGroup = true
             }
         ) {
             // Display difficulty options in a horizontal row
