@@ -242,4 +242,39 @@ class DifficultyContentTest {
         verify(onDifficultySelected).invoke(DifficultyOption.CHALLENGING)
         verify(onDifficultySelected).invoke(DifficultyOption.MASTER)
     }
+
+    @Test
+    fun difficultyContent_displaysErrorStateAndRetry() {
+        // Given: a UI state with an error message and retry callback
+        val testError = "Test error"
+        val onRetry: () -> Unit = mock()
+        val errorUiState = DifficultyUiState(
+            isLoading = false,
+            difficultyOptions = emptyList(),
+            error = testError
+        )
+
+        // When: setting content with error state
+        composeTestRule.setContent {
+            ScribbleDash2Theme {
+                DifficultyContent(
+                    uiState = errorUiState,
+                    onDifficultySelected = {},
+                    onRetry = onRetry
+                )
+            }
+        }
+
+        // Then: error message and its content description are displayed
+        composeTestRule.onNodeWithText(testError).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Error: $testError").assertIsDisplayed()
+
+        // And: retry button is displayed and clickable
+        composeTestRule.onNodeWithContentDescription("Try again button").assertIsDisplayed().performClick()
+        verify(onRetry).invoke()
+
+        // And: normal difficulty options are not shown
+        composeTestRule.onAllNodesWithContentDescription("Difficulty options").assertCountEquals(0)
+        composeTestRule.onAllNodesWithContentDescription("Select Beginner difficulty level").assertCountEquals(0)
+    }
 }
