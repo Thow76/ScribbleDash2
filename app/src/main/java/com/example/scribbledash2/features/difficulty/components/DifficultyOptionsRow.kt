@@ -4,13 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.isContainer
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.scribbledash2.features.difficulty.state.DifficultyOption
 
@@ -30,8 +32,8 @@ fun DifficultyOptionsRow(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .semantics {
-                // Mark as container to improve keyboard/screen reader navigation
-                isContainer = true
+                // Remove deprecated isContainer
+                isTraversalGroup = true
                 // Add collection info for accessibility services
                 collectionInfo = androidx.compose.ui.semantics.CollectionInfo(
                     rowCount = 1,
@@ -43,11 +45,22 @@ fun DifficultyOptionsRow(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        difficultyOptions.forEachIndexed { index, difficulty ->
-            DifficultyOptionCard(
-                difficultyOption = difficulty,
-                onDifficultySelected = { onDifficultySelected(difficulty) }
+        if (difficultyOptions.isEmpty()) {
+            // Display a placeholder when there are no difficulty options
+            Text(
+                text = "No difficulty options available",
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp)
             )
+        } else {
+            difficultyOptions.forEachIndexed { index, difficulty ->
+                DifficultyOptionCard(
+                    difficultyOption = difficulty,
+                    onDifficultySelected = { onDifficultySelected(difficulty) }
+                )
+            }
         }
     }
 }
