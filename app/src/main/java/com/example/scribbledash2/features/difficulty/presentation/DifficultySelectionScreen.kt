@@ -87,6 +87,9 @@ fun DifficultySelectionScreen(
                 onDifficultySelected = { difficulty ->
                     viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(difficulty))
                     onDifficultySelected(difficulty.id)
+                },
+                onRetry = {
+                    viewModel.onEvent(DifficultySelectionEvent.Retry)
                 }
             )
         }

@@ -20,14 +20,8 @@ class DifficultySelectionViewModel : ViewModel() {
     val uiState: StateFlow<DifficultyUiState> = _uiState.asStateFlow()
 
     init {
-        // Initialize with the three difficulty options
-        _uiState.value = DifficultyUiState(
-            difficultyOptions = listOf(
-                DifficultyOption.Companion.BEGINNER,
-                DifficultyOption.Companion.CHALLENGING,
-                DifficultyOption.Companion.MASTER
-            )
-        )
+        // Load difficulty options when the ViewModel is created
+        loadDifficultyOptions()
     }
 
     /**
@@ -39,6 +33,47 @@ class DifficultySelectionViewModel : ViewModel() {
                 // Could handle any state updates needed when difficulty is selected
                 // For now, navigation is handled by the UI layer
             }
+            is DifficultySelectionEvent.Retry -> {
+                // When retry is requested, reload difficulty options
+                loadDifficultyOptions()
+            }
+        }
+    }
+
+    /**
+     * Loads the difficulty options and updates the UI state
+     * In a real app, this might fetch data from a repository or network source
+     */
+    private fun loadDifficultyOptions() {
+        try {
+            // Set loading state first
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                error = null  // Clear any previous errors
+            )
+
+            // Simulate potential loading time for demo purposes
+            // In a real app, this would be an async operation with repositories
+
+            // Load options (in a real app, this could fail and throw an exception)
+            val options = listOf(
+                DifficultyOption.BEGINNER,
+                DifficultyOption.CHALLENGING,
+                DifficultyOption.MASTER
+            )
+
+            // Update UI state with loaded options
+            _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                difficultyOptions = options
+            )
+
+        } catch (e: Exception) {
+            // Handle errors by updating UI state with error message
+            _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                error = e.message ?: "Failed to load difficulty options"
+            )
         }
     }
 }
