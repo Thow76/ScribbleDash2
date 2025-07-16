@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.scribbledash2.R
+import com.example.scribbledash2.features.common.components.ErrorMessage
 import com.example.scribbledash2.features.difficulty.state.DifficultyOption
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 
@@ -28,7 +29,8 @@ import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 @Composable
 fun DifficultyContent(
     uiState: DifficultyUiState,
-    onDifficultySelected: (DifficultyOption) -> Unit
+    onDifficultySelected: (DifficultyOption) -> Unit,
+    onRetry: (() -> Unit)? = null
 ) {
     // Add screen reader description for the entire screen
     Column(
@@ -66,18 +68,26 @@ fun DifficultyContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Group difficulty options in a semantic container for screen readers
-        Column(
-            modifier = Modifier.semantics {
-                contentDescription = "Difficulty options"
-                isTraversalGroup = true
-            }
-        ) {
-            // Display difficulty options in a horizontal row
-            DifficultyOptionsRow(
-                difficultyOptions = uiState.difficultyOptions,
-                onDifficultySelected = onDifficultySelected
+        // Display error message if there's an error
+        if (uiState.error != null) {
+            ErrorMessage(
+                message = uiState.error,
+                onRetry = onRetry
             )
+        } else {
+            // Group difficulty options in a semantic container for screen readers
+            Column(
+                modifier = Modifier.semantics {
+                    contentDescription = "Difficulty options"
+                    isTraversalGroup = true
+                }
+            ) {
+                // Display difficulty options in a horizontal row
+                DifficultyOptionsRow(
+                    difficultyOptions = uiState.difficultyOptions,
+                    onDifficultySelected = onDifficultySelected
+                )
+            }
         }
     }
 }

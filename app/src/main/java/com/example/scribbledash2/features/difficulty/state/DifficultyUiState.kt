@@ -5,7 +5,8 @@ package com.example.scribbledash2.features.difficulty.state
  */
 data class DifficultyUiState(
     val isLoading: Boolean = false,
-    val difficultyOptions: List<DifficultyOption> = emptyList()
+    val difficultyOptions: List<DifficultyOption> = emptyList(),
+    val error: String? = null // Error message to display, null means no error
 )
 
 /**
@@ -36,5 +37,3 @@ data class DifficultyOption(
         )
     }
 }
-
-
