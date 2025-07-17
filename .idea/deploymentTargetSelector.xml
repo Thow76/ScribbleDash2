@@ -8,9 +8,6 @@
       <SelectionState runConfigName="DifficultyContentTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="difficultyContent_displaysErrorStateAndRetry()">
-        <option name="selectionMode" value="DROPDOWN" />
-      </SelectionState>
       <SelectionState runConfigName="DifficultyOptionCardTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
