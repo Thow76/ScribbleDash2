@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("jacoco")  // JaCoCo plugin for test coverage
 }
 
 android {
@@ -19,6 +20,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Enable test coverage for debug builds
+            isTestCoverageEnabled = true
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -27,20 +32,122 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     kotlinOptions {
         jvmTarget = "11"
     }
+
     buildFeatures {
         compose = true
+    }
+
+    // This ensures coverage data is properly generated for Compose
+    testCoverage {
+        jacocoVersion = "0.8.8" // Use a stable version that works with current AGP
+    }
+}
+
+// JaCoCo configuration
+jacoco {
+    toolVersion = "0.8.8" // Match with testCoverage.jacocoVersion above
+}
+
+// Fixed JaCoCo test report task
+tasks.register<JacocoReport>("jacocoTestReport") {
+    group = "Reporting"
+    description = "Generate Jacoco coverage reports after running tests"
+
+    // Only attempt to generate report if tests have run
+    // Comment out connectedDebugAndroidTest if you only want unit test coverage
+    dependsOn("testDebugUnitTest", "connectedDebugAndroidTest")
+    //dependsOn()
+
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+        html.outputLocation.set(layout.buildDirectory.dir("reports/jacoco"))
+    }
+
+    // Files to exclude from coverage report
+    val excludes = listOf(
+        // Android
+        "**/R.class",
+        "**/R$*.class",
+        "**/BuildConfig.*",
+        "**/Manifest*.*",
+        // Kotlin generated
+        "**/*MapperImpl*.*",
+        "**/*\$ViewInjector*.*",
+        "**/*\$ViewBinder*.*",
+        // Compose generated
+        "**/*ComposableSingletons*.*",
+        "**/*_Factory*.*",
+        "**/*Composable*.*",
+        "**/*Preview*.*",
+        // Tests
+        "**/*Test*.*",
+        "**/test/**"
+    )
+
+    // Search for class files
+    val javaClasses = fileTree("${project.buildDir}") {
+        include(
+            "**/classes/*/debug/**/*.class"
+        )
+        exclude(excludes)
+    }
+
+    val kotlinClasses = fileTree("${project.buildDir}") {
+        include(
+            "**/tmp/kotlin-classes/debug/**/*.class"
+        )
+        exclude(excludes)
+    }
+
+    classDirectories.setFrom(files(
+        javaClasses,
+        kotlinClasses
+    ))
+
+    // Source directories for coverage report
+    sourceDirectories.setFrom(files(
+        "${project.projectDir}/src/main/java",
+        "${project.projectDir}/src/main/kotlin"
+    ))
+
+    // Look for execution data files in multiple possible locations
+    val execDataFiles = fileTree(project.buildDir) {
+        include(
+            // Unit test data
+            "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
+            "jacoco/testDebugUnitTest.exec",
+            // Instrumented test data
+            "outputs/code_coverage/debugAndroidTest/connected/**/*.ec",
+            "outputs/connected_android_test_coverage/debugAndroidTest/connected/**/*.ec"
+        )
+    }
+
+    // Only include files that exist
+    executionData.setFrom(execDataFiles.filter { it.exists() })
+
+    // Handle error if no execution data is found
+    doFirst {
+        val execFiles = executionData.files.filter { it.exists() }
+        executionData.files.forEach { file ->
+            println("JaCoCo execution file: ${file.absolutePath} (exists: ${file.exists()})")
+        if (execFiles.isEmpty()) {
+            logger.warn("No JaCoCo execution data found. Run tests first.")
+            throw GradleException("No JaCoCo execution data files found. Run tests before generating coverage report.")
+        }
     }
 }
 
 dependencies {
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -67,4 +174,4 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-}
+}}
