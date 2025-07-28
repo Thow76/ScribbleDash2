@@ -140,6 +140,7 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         val execFiles = executionData.files.filter { it.exists() }
         executionData.files.forEach { file ->
             println("JaCoCo execution file: ${file.absolutePath} (exists: ${file.exists()})")
+        }
         if (execFiles.isEmpty()) {
             logger.warn("No JaCoCo execution data found. Run tests first.")
             throw GradleException("No JaCoCo execution data files found. Run tests before generating coverage report.")
@@ -174,4 +175,4 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-}}
+}
