@@ -2,9 +2,11 @@ package com.example.scribbledash2.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.scribbledash2.features.difficulty.presentation.DifficultySelectionScreen
 import com.example.scribbledash2.features.home.presentation.HomeScreen
 
@@ -81,19 +83,21 @@ fun NavigationRoot(
             )
         }
 
-        // DrawScreen route is commented out until it's implemented
-        /*
         composable(
-            route = Screen.Draw.route
-        ) { backStackEntry ->
-            val difficulty = backStackEntry.arguments?.getString("difficulty") ?: "beginner"
-            DrawScreen(
-                difficulty = difficulty,
-                onCloseClicked = {
-                    navController.navigateToHome()
+            route = Screen.Draw.route,
+            arguments = listOf(
+                navArgument("difficulty") {
+                    type = NavType.StringType
+                    defaultValue = "beginner"
                 }
             )
+        ) { backStackEntry ->
+            val difficulty = backStackEntry.arguments?.getString("difficulty") ?: "beginner"
+            // TODO: Implement DrawScreen composable
+            // DrawScreen(
+            //     difficulty = difficulty,
+            //     navController = navController
+            // )
         }
-        */
     }
 }
