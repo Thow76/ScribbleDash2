@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.scribbledash2.features.difficulty.presentation.DifficultySelectionScreen
+import com.example.scribbledash2.features.drawscreen.presentation.DrawScreen
 import com.example.scribbledash2.features.home.presentation.HomeScreen
 
 /**
@@ -93,11 +94,10 @@ fun NavigationRoot(
             )
         ) { backStackEntry ->
             val difficulty = backStackEntry.arguments?.getString("difficulty") ?: "beginner"
-            // TODO: Implement DrawScreen composable
-            // DrawScreen(
-            //     difficulty = difficulty,
-            //     navController = navController
-            // )
+            DrawScreen(
+                difficulty = difficulty,
+                navController = navController
+            )
         }
     }
 }
