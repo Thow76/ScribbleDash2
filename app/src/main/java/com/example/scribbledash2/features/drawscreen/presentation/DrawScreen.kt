@@ -8,14 +8,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenBottomBar
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenContent
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenTopBar
-import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
+import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
+import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewModel
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 
 /**
@@ -23,56 +24,46 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
  *
  * @param difficulty The selected difficulty level (beginner, challenging, master)
  * @param navController Navigation controller for handling navigation actions
+ * @param viewModel ViewModel for managing DrawScreen state and events
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DrawScreen(
     difficulty: String,
-    navController: NavController
+    navController: NavController,
+    viewModel: DrawScreenViewModel = viewModel()
 ) {
-    // State for drawing strokes and undo/redo functionality
-    var strokes by remember { mutableStateOf(listOf<DrawingStroke>()) }
-    var currentStroke by remember { mutableStateOf<DrawingStroke?>(null) }
-    var undoStack by remember { mutableStateOf(listOf<DrawingStroke>()) }
-    var redoStack by remember { mutableStateOf(listOf<DrawingStroke>()) }
+    // Initialize ViewModel with difficulty
+    LaunchedEffect(difficulty) {
+        viewModel.initialize(difficulty)
+    }
 
-    // Calculate button states
-    val canUndo = strokes.isNotEmpty()
-    val canRedo = redoStack.isNotEmpty()
-    val canClear = strokes.isNotEmpty()
+    // Collect UI state from ViewModel
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = {
             DrawScreenTopBar(
-                difficulty = difficulty,
+                difficulty = uiState.difficulty,
                 onBackClicked = {
+                    viewModel.onEvent(DrawScreenEvent.NavigateBack)
                     navController.popBackStack()
                 }
             )
         },
         bottomBar = {
             DrawScreenBottomBar(
-                canUndo = canUndo,
-                canRedo = canRedo,
-                canClear = canClear,
+                canUndo = uiState.canUndo,
+                canRedo = uiState.canRedo,
+                canClear = uiState.canClear,
                 onUndoClicked = {
-                    if (strokes.isNotEmpty()) {
-                        val lastStroke = strokes.last()
-                        redoStack = listOf(lastStroke) + redoStack.take(4) // Max 5 redo items
-                        strokes = strokes.dropLast(1)
-                    }
+                    viewModel.onEvent(DrawScreenEvent.UndoStroke)
                 },
                 onRedoClicked = {
-                    if (redoStack.isNotEmpty()) {
-                        val strokeToRestore = redoStack.first()
-                        strokes = strokes + strokeToRestore
-                        redoStack = redoStack.drop(1)
-                    }
+                    viewModel.onEvent(DrawScreenEvent.RedoStroke)
                 },
                 onClearClicked = {
-                    strokes = emptyList()
-                    redoStack = emptyList()
-                    currentStroke = null
+                    viewModel.onEvent(DrawScreenEvent.ClearCanvas)
                 }
             )
         }
@@ -84,25 +75,15 @@ fun DrawScreen(
             color = MaterialTheme.colorScheme.background
         ) {
             DrawScreenContent(
-                strokes = strokes + listOfNotNull(currentStroke),
+                strokes = uiState.allVisibleStrokes,
                 onStartStroke = { offset ->
-                    // Clear redo stack when starting a new stroke
-                    redoStack = emptyList()
-                    currentStroke = DrawingStroke().apply {
-                        path.moveTo(offset.x, offset.y)
-                    }
+                    viewModel.onEvent(DrawScreenEvent.StartStroke(offset))
                 },
                 onUpdateStroke = { offset ->
-                    currentStroke?.let { stroke ->
-                        stroke.path.lineTo(offset.x, offset.y)
-                        currentStroke = stroke.copy() // Trigger recomposition
-                    }
+                    viewModel.onEvent(DrawScreenEvent.UpdateStroke(offset))
                 },
                 onEndStroke = {
-                    currentStroke?.let { stroke ->
-                        strokes = (strokes + stroke).takeLast(5) // Max 5 strokes for undo (FIFO)
-                        currentStroke = null
-                    }
+                    viewModel.onEvent(DrawScreenEvent.EndStroke)
                 }
             )
         }
