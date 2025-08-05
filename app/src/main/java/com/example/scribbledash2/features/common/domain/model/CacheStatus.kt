@@ -46,6 +46,22 @@ sealed class CacheStatus {
         val failedResources: List<String> = emptyList(),
         val lastUpdateTime: Long = System.currentTimeMillis()
     ) : CacheStatus()
+
+    /**
+     * Resource is cached and valid for use
+     */
+    data class Valid(
+        val cachedAt: Long,
+        val lastAccessed: Long = System.currentTimeMillis()
+    ) : CacheStatus()
+
+    /**
+     * Cached resource has expired and needs refresh
+     */
+    data class Expired(
+        val cachedAt: Long,
+        val expiredAt: Long = System.currentTimeMillis()
+    ) : CacheStatus()
 }
 
 /**
