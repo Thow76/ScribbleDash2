@@ -1,7 +1,9 @@
+package com.example.scribbledash2.features.common.domain.model
+
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Matrix
-import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 
 /**
  * Represents a drawing resource loaded from SVG assets for the comparison algorithm.
@@ -10,7 +12,7 @@ import com.example.scribbledash2.features.difficulty.state.DifficultyOption
 data class DrawingResource(
     val id: String, // provides unique identification for cache lookup
     val name: String,
-    val difficulty: DifficultyOption,
+    val difficulty: DifficultyOption, // Now uses the feature's domain model
     val paths: List<Path>, // property stores the parsed SVG path data
     val originalBounds: RectF, // captures the SVG's coordinate system
     val strokeWidth: Float, //  preserves the original SVG stroke information
@@ -18,13 +20,10 @@ data class DrawingResource(
 ) {
     /**
      * Get stroke width adjusted for the specified difficulty level
-     * Based on README requirements:
-     * - Beginner → 15× user stroke width
-     * - Challenging → 7× user stroke width
-     * - Master → 4× user stroke width
+     * Now uses the domain model's built-in calculation
      */
     fun getDifficultyAdjustedStrokeWidth(userStrokeWidth: Float): Float {
-        return userStrokeWidth * difficulty.multiplier
+        return difficulty.calculateAdjustedStrokeWidth(userStrokeWidth)
     }
 
     /**

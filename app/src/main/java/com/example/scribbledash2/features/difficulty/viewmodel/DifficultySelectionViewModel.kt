@@ -1,17 +1,21 @@
 package com.example.scribbledash2.features.difficulty.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import com.example.scribbledash2.features.difficulty.domain.usecase.GetDifficultyOptionsUseCase
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
+import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * ViewModel for the Difficulty Selection screen
+ * Now uses domain layer for business logic
  */
 class DifficultySelectionViewModel : ViewModel() {
+
+    private val getDifficultyOptionsUseCase = GetDifficultyOptionsUseCase()
 
     // Private mutable state flow
     private val _uiState = MutableStateFlow(DifficultyUiState())
@@ -41,8 +45,7 @@ class DifficultySelectionViewModel : ViewModel() {
     }
 
     /**
-     * Loads the difficulty options and updates the UI state
-     * In a real app, this might fetch data from a repository or network source
+     * Loads the difficulty options using domain layer and updates the UI state
      */
     private fun loadDifficultyOptions() {
         try {
@@ -52,20 +55,16 @@ class DifficultySelectionViewModel : ViewModel() {
                 error = null  // Clear any previous errors
             )
 
-            // Simulate potential loading time for demo purposes
-            // In a real app, this would be an async operation with repositories
+            // Load options from domain layer
+            val domainOptions = getDifficultyOptionsUseCase.execute()
 
-            // Load options (in a real app, this could fail and throw an exception)
-            val options = listOf(
-                DifficultyOption.BEGINNER,
-                DifficultyOption.CHALLENGING,
-                DifficultyOption.MASTER
-            )
+            // Convert domain options to UI options
+            val uiOptions = DifficultyOptionUi.fromDomainList(domainOptions)
 
             // Update UI state with loaded options
             _uiState.value = _uiState.value.copy(
                 isLoading = false,
-                difficultyOptions = options
+                difficultyOptions = uiOptions
             )
 
         } catch (e: Exception) {

@@ -20,7 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.scribbledash2.R
 import com.example.scribbledash2.features.common.components.ErrorMessage
-import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 
 /**
@@ -29,7 +29,7 @@ import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 @Composable
 fun DifficultyContent(
     uiState: DifficultyUiState,
-    onDifficultySelected: (DifficultyOption) -> Unit,
+    onDifficultySelected: (DifficultyOptionUi) -> Unit,
     onRetry: (() -> Unit)? = null
 ) {
     // Add screen reader description for the entire screen

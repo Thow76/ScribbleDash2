@@ -2,38 +2,10 @@ package com.example.scribbledash2.features.difficulty.state
 
 /**
  * Represents the UI state for the Difficulty Selection screen
+ * Focused purely on UI presentation concerns
  */
 data class DifficultyUiState(
     val isLoading: Boolean = false,
-    val difficultyOptions: List<DifficultyOption> = emptyList(),
+    val difficultyOptions: List<DifficultyOptionUi> = emptyList(),
     val error: String? = null // Error message to display, null means no error
 )
-
-/**
- * Represents a difficulty option that users can select
- */
-data class DifficultyOption(
-    val id: String,
-    val name: String,
-    val multiplier: Int // For path comparison algorithm
-) {
-    companion object {
-        val BEGINNER = DifficultyOption(
-            id = "beginner",
-            name = "Beginner",
-            multiplier = 15
-        )
-
-        val CHALLENGING = DifficultyOption(
-            id = "challenging",
-            name = "Challenging",
-            multiplier = 7
-        )
-
-        val MASTER = DifficultyOption(
-            id = "master",
-            name = "Master",
-            multiplier = 4
-        )
-    }
-}
