@@ -48,13 +48,13 @@ android {
 
     // This ensures coverage data is properly generated for Compose
     testCoverage {
-        jacocoVersion = "0.8.8" // Use a stable version that works with current AGP
+        jacocoVersion = "0.8.11" // Updated to support newer Java versions
     }
 }
 
 // JaCoCo configuration
 jacoco {
-    toolVersion = "0.8.8" // Match with testCoverage.jacocoVersion above
+    toolVersion = "0.8.11" // Match with testCoverage.jacocoVersion above
 }
 
 // Fixed JaCoCo test report task
@@ -165,6 +165,7 @@ dependencies {
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.arch.core.testing)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
