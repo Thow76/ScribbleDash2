@@ -10,7 +10,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
+import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
+
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 import org.junit.Rule
@@ -27,9 +29,9 @@ class DifficultyContentTest {
     val composeTestRule = createComposeRule()
 
     private val mockDifficultyOptions = listOf(
-        DifficultyOption.BEGINNER,
-        DifficultyOption.CHALLENGING,
-        DifficultyOption.MASTER
+        DifficultyOptionUi.fromDomain(DifficultyOption.BEGINNER),
+        DifficultyOptionUi.fromDomain(DifficultyOption.CHALLENGING),
+        DifficultyOptionUi.fromDomain(DifficultyOption.MASTER)
     )
 
     private val defaultUiState = DifficultyUiState(
@@ -126,7 +128,7 @@ class DifficultyContentTest {
     @Test
     fun difficultyContent_handlesDifficultySelection() {
         // Given: A mock callback for difficulty selection
-        val onDifficultySelected: (DifficultyOption) -> Unit = mock()
+        val onDifficultySelected: (DifficultyOptionUi) -> Unit = mock()
 
         // When: Setting up the content with the mock callback
         composeTestRule.setContent {
@@ -142,7 +144,9 @@ class DifficultyContentTest {
         composeTestRule.onNodeWithContentDescription("Select Beginner difficulty level").performClick()
 
         // Then: The callback should be invoked with the Beginner option
-        verify(onDifficultySelected).invoke(DifficultyOption.BEGINNER)
+        verify(onDifficultySelected).invoke(
+            mockDifficultyOptions.find { it.domainOption == DifficultyOption.BEGINNER }!!
+        )
     }
 
     @Test
@@ -220,7 +224,7 @@ class DifficultyContentTest {
     @Test
     fun difficultyContent_allDifficultyCardsAreClickable() {
         // Given: A mock callback for difficulty selection
-        val onDifficultySelected: (DifficultyOption) -> Unit = mock()
+        val onDifficultySelected: (DifficultyOptionUi) -> Unit = mock()
 
         // When: Setting up the content with the mock callback
         composeTestRule.setContent {
@@ -238,9 +242,9 @@ class DifficultyContentTest {
         composeTestRule.onNodeWithContentDescription("Select Master difficulty level").performClick()
 
         // Then: The callback should be invoked for each option
-        verify(onDifficultySelected).invoke(DifficultyOption.BEGINNER)
-        verify(onDifficultySelected).invoke(DifficultyOption.CHALLENGING)
-        verify(onDifficultySelected).invoke(DifficultyOption.MASTER)
+        verify(onDifficultySelected).invoke(DifficultyOptionUi.fromDomain(DifficultyOption.BEGINNER))
+        verify(onDifficultySelected).invoke(DifficultyOptionUi.fromDomain(DifficultyOption.CHALLENGING))
+        verify(onDifficultySelected).invoke(DifficultyOptionUi.fromDomain(DifficultyOption.MASTER))
     }
 
     @Test

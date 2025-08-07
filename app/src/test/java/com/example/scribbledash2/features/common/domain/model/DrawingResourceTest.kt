@@ -1,9 +1,9 @@
 package com.example.scribbledash2.features.common.domain.model
 
-import DrawingResource
+import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import android.graphics.Path
 import android.graphics.RectF
-import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import org.junit.Test
 import org.junit.Assert.*
 import org.junit.runner.RunWith
@@ -61,10 +61,11 @@ class DrawingResourceTest {
     @Test
     fun `getDifficultyAdjustedStrokeWidth returns correct multiplier for BEGINNER difficulty`() {
         // Given
+        val drawingResource = createTestDrawingResource(difficulty = DifficultyOption.BEGINNER)
         val userStrokeWidth = 2.0f
 
         // When
-        val result = userStrokeWidth * DifficultyOption.BEGINNER.multiplier
+        val result = drawingResource.getDifficultyAdjustedStrokeWidth(userStrokeWidth)
 
         // Then
         val expected = userStrokeWidth * 15 // BEGINNER multiplier is 15
@@ -74,10 +75,11 @@ class DrawingResourceTest {
     @Test
     fun `getDifficultyAdjustedStrokeWidth returns correct multiplier for CHALLENGING difficulty`() {
         // Given
+        val drawingResource = createTestDrawingResource(difficulty = DifficultyOption.CHALLENGING)
         val userStrokeWidth = 3.0f
 
         // When
-        val result = userStrokeWidth * DifficultyOption.CHALLENGING.multiplier
+        val result = drawingResource.getDifficultyAdjustedStrokeWidth(userStrokeWidth)
 
         // Then
         val expected = userStrokeWidth * 7 // CHALLENGING multiplier is 7
@@ -87,10 +89,11 @@ class DrawingResourceTest {
     @Test
     fun `getDifficultyAdjustedStrokeWidth returns correct multiplier for MASTER difficulty`() {
         // Given
+        val drawingResource = createTestDrawingResource(difficulty = DifficultyOption.MASTER)
         val userStrokeWidth = 4.0f
 
         // When
-        val result = userStrokeWidth * DifficultyOption.MASTER.multiplier
+        val result = drawingResource.getDifficultyAdjustedStrokeWidth(userStrokeWidth)
 
         // Then
         val expected = userStrokeWidth * 4 // MASTER multiplier is 4

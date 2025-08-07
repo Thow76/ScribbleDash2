@@ -9,9 +9,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
+import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
@@ -25,14 +26,16 @@ class DifficultySelectionScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    // Create a fake view model state for testing
+    // Create a fake view model state for testing with proper UI models
     private val testUiState = MutableStateFlow(
         DifficultyUiState(
             isLoading = false,
-            difficultyOptions = listOf(
-                DifficultyOption.BEGINNER,
-                DifficultyOption.CHALLENGING,
-                DifficultyOption.MASTER
+            difficultyOptions = DifficultyOptionUi.fromDomainList(
+                listOf(
+                    DifficultyOption.BEGINNER,
+                    DifficultyOption.CHALLENGING,
+                    DifficultyOption.MASTER
+                )
             )
         )
     )

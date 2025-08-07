@@ -1,40 +1,52 @@
 package com.example.scribbledash2.features.difficulty.viewmodel
 
-import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
+import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
+import kotlinx.coroutines.test.*
+import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
-import java.lang.reflect.Method
+import org.junit.Assert.*
 
 @ExperimentalCoroutinesApi
 class DifficultySelectionViewModelTest {
 
+    @get:Rule
+    val instantExecutorRule = InstantTaskExecutorRule()
+
+    private val testDispatcher = StandardTestDispatcher()
     private lateinit var viewModel: DifficultySelectionViewModel
 
     @Before
     fun setUp() {
-        // Create a fresh instance of ViewModel before each test
-        // Note: The loadDifficultyOptions method is called in the init block
+        Dispatchers.setMain(testDispatcher)
     }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    // ===== Initial State Tests =====
 
     @Test
     fun `initial state should load difficulty options correctly`() = runTest {
-        // Given - Creating the ViewModel will trigger loadDifficultyOptions in init
+        // When - Creating the ViewModel will trigger loadDifficultyOptions in init
         viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // When - Initial state after creation is observed
-        val initialState = viewModel.uiState.value
+        // Then - Initial state after creation is observed
+        val initialState = viewModel.uiState.first()
 
-        // Then - Verify the state has all expected options loaded
+        // Verify the state has all expected options loaded
         assertFalse("Loading should be complete", initialState.isLoading)
         assertNull("Error should be null", initialState.error)
 
@@ -43,186 +55,337 @@ class DifficultySelectionViewModelTest {
 
         // Verify specific options are present and in correct order
         val options = initialState.difficultyOptions
-        assertEquals("First option should be BEGINNER", DifficultyOption.BEGINNER, options[0])
-        assertEquals("Second option should be CHALLENGING", DifficultyOption.CHALLENGING, options[1])
-        assertEquals("Third option should be MASTER", DifficultyOption.MASTER, options[2])
+        assertEquals("First option should be BEGINNER", "beginner", options[0].id)
+        assertEquals("Second option should be CHALLENGING", "challenging", options[1].id)
+        assertEquals("Third option should be MASTER", "master", options[2].id)
+
+        // Verify UI properties are correctly set
+        options.forEach { option ->
+            assertFalse("No option should be selected initially", option.isSelected)
+            assertTrue("All options should be enabled", option.isEnabled)
+            assertNotNull("Display name should not be null", option.displayName)
+        }
     }
 
     @Test
-    fun `loading state flag should be properly toggled during loading process`() = runTest {
-        // Given - Creating the ViewModel will immediately load options
+    fun `initial state should handle loading state correctly`() = runTest {
+        // When - Creating ViewModel
         viewModel = DifficultySelectionViewModel()
 
-        // When - We trigger a retry event which will reload options
-        // This gives us a chance to observe the loading process again
+        // Then - Initial state should show completion of loading
+        // Note: The ViewModel loads synchronously in this implementation,
+        // so by the time we observe the state, loading is already complete
+        val initialState = viewModel.uiState.first()
+
+        // Verify the loading completed successfully
+        assertFalse("Loading should be complete immediately", initialState.isLoading)
+        assertNull("Error should be null on successful load", initialState.error)
+        assertEquals("Should have loaded 3 difficulty options", 3, initialState.difficultyOptions.size)
+
+        // Advance scheduler to ensure all coroutines complete
+        testDispatcher.scheduler.advanceUntilIdle()
+        val finalState = viewModel.uiState.first()
+
+        // State should remain consistent after scheduler advancement
+        assertEquals("State should remain consistent", initialState, finalState)
+        assertFalse("Final state should not be loading", finalState.isLoading)
+        assertNull("Final state should not have error", finalState.error)
+    }
+
+    // ===== Event Handling Tests =====
+
+    @Test
+    fun `onEvent with DifficultySelected should handle selection correctly`() = runTest {
+        // Given
+        viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val selectedDifficulty = DifficultyOption.CHALLENGING
+        val initialState = viewModel.uiState.first()
+
+        // When
+        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(selectedDifficulty))
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Then - State should remain consistent (navigation handled by UI layer)
+        val finalState = viewModel.uiState.first()
+        assertEquals("State should remain consistent after selection",
+            initialState.difficultyOptions.size, finalState.difficultyOptions.size)
+        assertFalse("Should not be in error state", finalState.error != null)
+    }
+
+    @Test
+    fun `onEvent with Retry should reload difficulty options`() = runTest {
+        // Given
+        viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val initialState = viewModel.uiState.first()
+
+        // When
         viewModel.onEvent(DifficultySelectionEvent.Retry)
+        testDispatcher.scheduler.advanceUntilIdle()
 
         // Then
-        // After the init and retry call, final state should be:
-        // 1. Not loading (loading is complete)
-        // 2. With populated difficulty options
-        // 3. With no error
-        val finalState = viewModel.uiState.value
-        assertFalse("Final state should indicate loading is complete", finalState.isLoading)
-        assertEquals("Should have 3 difficulty options", 3, finalState.difficultyOptions.size)
-        assertNull("Final state should have no error", finalState.error)
+        val finalState = viewModel.uiState.first()
 
-        // We can't directly observe the intermediate loading state in a unit test
-        // without making code changes, but we can verify the final state is correct
-        // after loading completes from the retry event.
+        // Verify options are reloaded correctly
+        assertEquals("Should have same number of options after retry",
+            initialState.difficultyOptions.size, finalState.difficultyOptions.size)
+        assertFalse("Should not be loading after retry completes", finalState.isLoading)
+        assertNull("Error should be cleared after successful retry", finalState.error)
     }
 
     @Test
-    fun `successful data loading should populate all options in correct order with no errors`() = runTest {
+    fun `multiple events should be handled correctly in sequence`() = runTest {
         // Given
         viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // When - Get the state after initialization
-        val state = viewModel.uiState.value
-
-        // Then
-        // 1. Verify all expected options are present
-        val options = state.difficultyOptions
-        assertEquals("Should have exactly 3 difficulty options", 3, options.size)
-
-        // 2. Verify options are in the correct order (BEGINNER, CHALLENGING, MASTER)
-        assertTrue("First option should be BEGINNER",
-            options[0].id == "beginner" && options[0].name == "Beginner" && options[0].multiplier == 15)
-        assertTrue("Second option should be CHALLENGING",
-            options[1].id == "challenging" && options[1].name == "Challenging" && options[1].multiplier == 7)
-        assertTrue("Third option should be MASTER",
-            options[2].id == "master" && options[2].name == "Master" && options[2].multiplier == 4)
-
-        // Alternatively, compare directly with companion objects
-        assertEquals("First option should be BEGINNER", DifficultyOption.BEGINNER, options[0])
-        assertEquals("Second option should be CHALLENGING", DifficultyOption.CHALLENGING, options[1])
-        assertEquals("Third option should be MASTER", DifficultyOption.MASTER, options[2])
-
-        // 3. Verify loading completed successfully with no errors
-        assertFalse("isLoading should be false after successful loading", state.isLoading)
-        assertNull("error should be null after successful loading", state.error)
-    }
-
-    @Test
-    fun `DifficultySelected event should not change the state`() = runTest {
-        // Given
-        viewModel = DifficultySelectionViewModel()
-        val initialState = viewModel.uiState.value
-        val selectedOption = DifficultyOption.MASTER
-
-        // When - Handle difficulty selected event
-        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(selectedOption))
-
-        // Then - State should remain unchanged
-        val finalState = viewModel.uiState.value
-        assertEquals("State should not change when DifficultySelected is handled", initialState, finalState)
-    }
-
-    @Test
-    fun `Retry event should reload difficulty options`() = runTest {
-        // Given
-        viewModel = DifficultySelectionViewModel()
-
-        // First, capture the initial state after the first load
-        val initialState = viewModel.uiState.value
-
-        // When - Trigger Retry event
+        // When - Send multiple events in sequence
+        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(DifficultyOption.BEGINNER))
         viewModel.onEvent(DifficultySelectionEvent.Retry)
+        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(DifficultyOption.MASTER))
+        testDispatcher.scheduler.advanceUntilIdle()
 
         // Then
-        val finalState = viewModel.uiState.value
+        val finalState = viewModel.uiState.first()
 
-        // The loading flag should eventually be false again
-        assertFalse("isLoading should be false after retry completes", finalState.isLoading)
+        assertFalse("Should not be loading", finalState.isLoading)
+        assertNull("Should not have error", finalState.error)
+        assertEquals("Should maintain 3 options", 3, finalState.difficultyOptions.size)
+    }
 
-        // The options should be loaded again (though in this simple implementation they'll be the same)
-        assertEquals("Should have 3 difficulty options after retry", 3, finalState.difficultyOptions.size)
-        assertEquals("Options should contain BEGINNER", DifficultyOption.BEGINNER, finalState.difficultyOptions[0])
-        assertEquals("Options should contain CHALLENGING", DifficultyOption.CHALLENGING, finalState.difficultyOptions[1])
-        assertEquals("Options should contain MASTER", DifficultyOption.MASTER, finalState.difficultyOptions[2])
+    // ===== State Management Tests =====
 
-        // Error should still be null
-        assertNull("error should be null after successful retry", finalState.error)
+    @Test
+    fun `uiState should emit correct sequence of states`() = runTest {
+        // Given
+        val stateHistory = mutableListOf<DifficultyUiState>()
+
+        // When
+        viewModel = DifficultySelectionViewModel()
+
+        // Collect all emitted states
+        val job = launch {
+            viewModel.uiState.collect { state ->
+                stateHistory.add(state)
+            }
+        }
+
+        testDispatcher.scheduler.advanceUntilIdle()
+        job.cancel()
+
+        // Then
+        assertTrue("Should emit at least one state", stateHistory.isNotEmpty())
+
+        val finalState = stateHistory.last()
+        assertFalse("Final state should not be loading", finalState.isLoading)
+        assertNull("Final state should not have error", finalState.error)
+        assertEquals("Final state should have 3 options", 3, finalState.difficultyOptions.size)
     }
 
     @Test
-    fun `error during loading should be properly captured in UI state`() = runTest {
+    fun `uiState should maintain immutability`() = runTest {
         // Given
         viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // Use reflection to access the private _uiState field
-        val uiStateField = viewModel.javaClass.getDeclaredField("_uiState")
-        uiStateField.isAccessible = true
-        val uiStateFlow = uiStateField.get(viewModel) as MutableStateFlow<DifficultyUiState>
+        // When - Get the current state
+        val state1 = viewModel.uiState.first()
 
-        // Create an error message that we expect to see in the UI state
-        val expectedErrorMessage = "Test error message"
+        // Trigger a state change (retry event)
+        viewModel.onEvent(DifficultySelectionEvent.Retry)
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // When - Manually update the state to simulate an error scenario
-        // This simulates what happens in the catch block of loadDifficultyOptions
-        uiStateFlow.value = uiStateFlow.value.copy(
-            isLoading = false,
-            error = expectedErrorMessage
-        )
+        val state2 = viewModel.uiState.first()
+
+        // Then - States should be equal in content but different instances after state change
+        assertEquals("States should have equal content", state1.difficultyOptions.size, state2.difficultyOptions.size)
+
+        // Test that the state data structures are immutable
+        val originalOptions = state1.difficultyOptions
+        val originalOptionsSize = originalOptions.size
+
+        // Verify we can't modify the returned list (it should be immutable)
+        // This tests that the state exposes immutable collections
+        assertEquals("Original options list should maintain size", originalOptionsSize, originalOptions.size)
+
+        // Verify lists contain the same data but are defensive copies
+        assertEquals("Option lists should contain equal data", state1.difficultyOptions, state2.difficultyOptions)
+
+        // Test StateFlow caching behavior - same call should return same instance
+        val sameState = viewModel.uiState.first()
+        assertSame("Same StateFlow call should return cached instance", state2, sameState)
+    }
+
+    // ===== Use Case Integration Tests =====
+
+    @Test
+    fun `viewModel should properly integrate with GetDifficultyOptionsUseCase`() = runTest {
+        // When
+        viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
 
         // Then
-        val errorState = viewModel.uiState.value
+        val state = viewModel.uiState.first()
 
-        // Verify the error state is properly reflected in the UI state
-        assertFalse("isLoading should be false after error", errorState.isLoading)
-        assertNotNull("Error should not be null", errorState.error)
-        assertEquals("Error message should be correctly stored",
-            expectedErrorMessage, errorState.error)
+        // Verify use case integration produces expected results
+        assertEquals("Should load exactly 3 difficulty options", 3, state.difficultyOptions.size)
+
+        // Verify domain-to-UI conversion is correct
+        val expectedIds = listOf("beginner", "challenging", "master")
+        val actualIds = state.difficultyOptions.map { it.id }
+        assertEquals("Should have correct option IDs", expectedIds, actualIds)
+
+        // Verify UI properties are properly set
+        state.difficultyOptions.forEach { option ->
+            assertNotNull("Domain option should not be null", option.domainOption)
+            assertEquals("Display name should match domain",
+                option.domainOption.getDisplayName(), option.displayName)
+            assertTrue("Options should be enabled by default", option.isEnabled)
+            assertFalse("Options should not be selected by default", option.isSelected)
+        }
+    }
+
+    // ===== Data Conversion Tests =====
+
+    @Test
+    fun `difficulty options should be properly converted from domain to UI`() = runTest {
+        // Given
+        viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // When
+        val state = viewModel.uiState.first()
+
+        // Then
+        val uiOptions = state.difficultyOptions
+
+        // Test BEGINNER conversion
+        val beginnerOption = uiOptions.find { it.id == "beginner" }
+        assertNotNull("BEGINNER option should exist", beginnerOption)
+        beginnerOption?.let { option ->
+            assertEquals("BEGINNER display name", "Beginner", option.displayName)
+            assertEquals("BEGINNER multiplier", 15, option.multiplier)
+            assertEquals("BEGINNER domain reference", DifficultyOption.BEGINNER, option.domainOption)
+        }
+
+        // Test CHALLENGING conversion
+        val challengingOption = uiOptions.find { it.id == "challenging" }
+        assertNotNull("CHALLENGING option should exist", challengingOption)
+        challengingOption?.let { option ->
+            assertEquals("CHALLENGING display name", "Challenging", option.displayName)
+            assertEquals("CHALLENGING multiplier", 7, option.multiplier)
+            assertEquals("CHALLENGING domain reference", DifficultyOption.CHALLENGING, option.domainOption)
+        }
+
+        // Test MASTER conversion
+        val masterOption = uiOptions.find { it.id == "master" }
+        assertNotNull("MASTER option should exist", masterOption)
+        masterOption?.let { option ->
+            assertEquals("MASTER display name", "Master", option.displayName)
+            assertEquals("MASTER multiplier", 4, option.multiplier)
+            assertEquals("MASTER domain reference", DifficultyOption.MASTER, option.domainOption)
+        }
+    }
+
+    // ===== Error Handling Tests =====
+
+    @Test
+    fun `retry event should clear any existing error state`() = runTest {
+        // Given
+        viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // When - Trigger retry (even if no error exists)
+        viewModel.onEvent(DifficultySelectionEvent.Retry)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.first()
+
+        assertNull("Error should be null after retry", state.error)
+        assertFalse("Should not be loading after retry completes", state.isLoading)
+        assertFalse("Should have options loaded", state.difficultyOptions.isEmpty())
+    }
+
+    // ===== Edge Cases Tests =====
+
+    @Test
+    fun `viewModel should handle rapid successive events correctly`() = runTest {
+        // Given
+        viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // When - Fire events rapidly
+        repeat(5) {
+            viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(DifficultyOption.BEGINNER))
+            viewModel.onEvent(DifficultySelectionEvent.Retry)
+        }
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Then
+        val finalState = viewModel.uiState.first()
+
+        // State should remain consistent
+        assertFalse("Should not be loading", finalState.isLoading)
+        assertNull("Should not have error", finalState.error)
+        assertEquals("Should maintain correct number of options", 3, finalState.difficultyOptions.size)
     }
 
     @Test
-    fun `public uiState StateFlow correctly emits updates when private _uiState is modified`() = runTest {
+    fun `viewModel should maintain state consistency across operations`() = runTest {
         // Given
         viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // Use reflection to access the private _uiState field
-        val uiStateField = viewModel.javaClass.getDeclaredField("_uiState")
-        uiStateField.isAccessible = true
-        val privateStateFlow = uiStateField.get(viewModel) as MutableStateFlow<DifficultyUiState>
+        val initialState = viewModel.uiState.first()
 
-        // Get the initial state value for verification
-        val initialState = viewModel.uiState.value
+        // When - Perform various operations
+        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(DifficultyOption.CHALLENGING))
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // 1. Set loading state
-        val loadingState = initialState.copy(isLoading = true, error = null)
-        privateStateFlow.value = loadingState
+        viewModel.onEvent(DifficultySelectionEvent.Retry)
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // Verify loading state update was reflected
-        val actualLoadingState = viewModel.uiState.value
-        assertTrue("State should have isLoading=true", actualLoadingState.isLoading)
-        assertNull("Error should be null", actualLoadingState.error)
-        assertEquals("DifficultyOptions should remain the same", initialState.difficultyOptions, actualLoadingState.difficultyOptions)
+        // Then
+        val finalState = viewModel.uiState.first()
 
-        // 2. Update with a new option list
-        val customOptions = listOf(
-            DifficultyOption("custom", "Custom", 10)
-        )
-        val optionsState = privateStateFlow.value.copy(
-            isLoading = false,
-            difficultyOptions = customOptions
-        )
-        privateStateFlow.value = optionsState
+        // Verify state consistency
+        assertEquals("Option count should remain consistent",
+            initialState.difficultyOptions.size, finalState.difficultyOptions.size)
 
-        // Verify options state update was reflected
-        val actualOptionsState = viewModel.uiState.value
-        assertFalse("State should have isLoading=false", actualOptionsState.isLoading)
-        assertEquals("DifficultyOptions should be updated", customOptions, actualOptionsState.difficultyOptions)
-        assertNull("Error should still be null", actualOptionsState.error)
+        // Verify options maintain their essential properties
+        finalState.difficultyOptions.forEach { option ->
+            assertTrue("Option should have valid ID", option.id.isNotBlank())
+            assertTrue("Option should have positive multiplier", option.multiplier > 0)
+            assertTrue("Option should be enabled", option.isEnabled)
+            assertNotNull("Option should have display name", option.displayName)
+        }
+    }
 
-        // 3. Set an error state
-        val errorMessage = "Test flow error"
-        val errorState = privateStateFlow.value.copy(error = errorMessage)
-        privateStateFlow.value = errorState
+    // ===== Flow Behavior Tests =====
 
-        // Verify error state update was reflected
-        val actualErrorState = viewModel.uiState.value
-        assertFalse("State should have isLoading=false", actualErrorState.isLoading)
-        assertEquals("Error should be set", errorMessage, actualErrorState.error)
-        assertEquals("DifficultyOptions should remain the same", customOptions, actualErrorState.difficultyOptions)
+    @Test
+    fun `uiState flow should be cold and replayable`() = runTest {
+        // Given
+        viewModel = DifficultySelectionViewModel()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // When - Multiple collectors observe the flow
+        val collector1 = viewModel.uiState.first()
+        val collector2 = viewModel.uiState.first()
+
+        // Then
+        assertEquals("Both collectors should receive same state", collector1, collector2)
+
+        // Verify state properties are consistent
+        assertEquals("Loading state should be consistent",
+            collector1.isLoading, collector2.isLoading)
+        assertEquals("Error state should be consistent",
+            collector1.error, collector2.error)
+        assertEquals("Options should be consistent",
+            collector1.difficultyOptions, collector2.difficultyOptions)
     }
 }

@@ -22,7 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import com.example.scribbledash2.R
 import com.example.scribbledash2.features.difficulty.components.DifficultyContent
-import com.example.scribbledash2.features.difficulty.state.DifficultyOption
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 import kotlinx.coroutines.flow.StateFlow
@@ -51,46 +51,43 @@ fun DifficultySelectionScreenWithFakes(
         topBar = {
             TopAppBar(
                 title = {
-                    // Invisible text for screen readers to announce the screen title
                     Text(
-                        text = "Choose Difficulty", // Hard-coded for test
-                        style = MaterialTheme.typography.titleLarge,
+                        text = stringResource(R.string.choose_difficulty),
                         modifier = Modifier.semantics {
                             contentDescription = "Difficulty Selection Screen"
                         }
                     )
                 },
-                actions = {
+                navigationIcon = {
                     IconButton(
                         onClick = onCloseClicked,
-                        modifier = Modifier
-                            .semantics {
-                                testTag = "close_button"
-                                contentDescription = "Close difficulty selection and return to home screen"
-                            }
+                        modifier = Modifier.semantics {
+                            contentDescription = "Close difficulty selection and return to home screen"
+                        }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = null // Content description is on the parent IconButton
+                            contentDescription = null
                         )
                     }
                 }
             )
         }
-    ) { innerPadding ->
+    ) { paddingValues ->
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(paddingValues),
             color = MaterialTheme.colorScheme.background
         ) {
             DifficultyContent(
                 uiState = state,
-                onDifficultySelected = { difficulty ->
-                    onEvent(DifficultySelectionEvent.DifficultySelected(difficulty))
-                    onDifficultySelected(difficulty.id)
+                onDifficultySelected = { difficultyOptionUi ->
+                    // Convert UI model back to domain ID for callback
+                    onDifficultySelected(difficultyOptionUi.id)
                 },
                 onRetry = {
+                    // Handle retry by triggering the retry event
                     onEvent(DifficultySelectionEvent.Retry)
                 }
             )

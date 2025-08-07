@@ -1,9 +1,12 @@
 package com.example.scribbledash2.features.difficulty.state
 
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import org.junit.Test
 import org.junit.Assert.*
 
 class DifficultyOptionTest {
+
+    // ===== Companion Object Tests =====
 
     @Test
     fun `BEGINNER companion object has correct values`() {
@@ -12,8 +15,8 @@ class DifficultyOptionTest {
 
         // Then
         assertEquals("BEGINNER id should be 'beginner'", "beginner", beginner.id)
-        assertEquals("BEGINNER name should be 'Beginner'", "Beginner", beginner.name)
         assertEquals("BEGINNER multiplier should be 15", 15, beginner.multiplier)
+        assertEquals("BEGINNER display name should be 'Beginner'", "Beginner", beginner.getDisplayName())
     }
 
     @Test
@@ -23,8 +26,8 @@ class DifficultyOptionTest {
 
         // Then
         assertEquals("CHALLENGING id should be 'challenging'", "challenging", challenging.id)
-        assertEquals("CHALLENGING name should be 'Challenging'", "Challenging", challenging.name)
         assertEquals("CHALLENGING multiplier should be 7", 7, challenging.multiplier)
+        assertEquals("CHALLENGING display name should be 'Challenging'", "Challenging", challenging.getDisplayName())
     }
 
     @Test
@@ -34,8 +37,8 @@ class DifficultyOptionTest {
 
         // Then
         assertEquals("MASTER id should be 'master'", "master", master.id)
-        assertEquals("MASTER name should be 'Master'", "Master", master.name)
         assertEquals("MASTER multiplier should be 4", 4, master.multiplier)
+        assertEquals("MASTER display name should be 'Master'", "Master", master.getDisplayName())
     }
 
     @Test
@@ -50,82 +53,223 @@ class DifficultyOptionTest {
             beginner.multiplier > challenging.multiplier)
         assertTrue("CHALLENGING should have higher multiplier than MASTER",
             challenging.multiplier > master.multiplier)
-        assertTrue("BEGINNER should have highest multiplier",
-            beginner.multiplier > master.multiplier)
+    }
+
+    // ===== getAllOptions() Tests =====
+
+    @Test
+    fun `getAllOptions returns all difficulty options in correct order`() {
+        // When
+        val options = DifficultyOption.getAllOptions()
+
+        // Then
+        assertEquals("Should have 3 options", 3, options.size)
+        assertEquals("First should be BEGINNER", DifficultyOption.BEGINNER, options[0])
+        assertEquals("Second should be CHALLENGING", DifficultyOption.CHALLENGING, options[1])
+        assertEquals("Third should be MASTER", DifficultyOption.MASTER, options[2])
     }
 
     @Test
-    fun `all companion objects have unique ids`() {
+    fun `getAllOptions returns immutable list`() {
+        // When
+        val options1 = DifficultyOption.getAllOptions()
+        val options2 = DifficultyOption.getAllOptions()
+
+        // Then
+        assertEquals("Should return same options", options1, options2)
+        assertNotSame("Should return new list instance", options1, options2)
+    }
+
+    // ===== findById() Tests =====
+
+    @Test
+    fun `findById returns correct option for valid ids`() {
+        // When & Then
+        assertEquals("Should find BEGINNER", DifficultyOption.BEGINNER,
+            DifficultyOption.findById("beginner"))
+        assertEquals("Should find CHALLENGING", DifficultyOption.CHALLENGING,
+            DifficultyOption.findById("challenging"))
+        assertEquals("Should find MASTER", DifficultyOption.MASTER,
+            DifficultyOption.findById("master"))
+    }
+
+    @Test
+    fun `findById returns null for invalid id`() {
+        // When & Then
+        assertNull("Should return null for invalid id",
+            DifficultyOption.findById("invalid"))
+        assertNull("Should return null for empty string",
+            DifficultyOption.findById(""))
+        assertNull("Should return null for different case",
+            DifficultyOption.findById("BEGINNER"))
+    }
+
+    // ===== calculateAdjustedStrokeWidth() Tests =====
+
+    @Test
+    fun `calculateAdjustedStrokeWidth applies multiplier correctly`() {
         // Given
-        val allOptions = listOf(
-            DifficultyOption.BEGINNER,
-            DifficultyOption.CHALLENGING,
-            DifficultyOption.MASTER
-        )
+        val userStrokeWidth = 2.0f
+
+        // When & Then
+        assertEquals("BEGINNER should apply multiplier 15", 30.0f,
+            DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(userStrokeWidth), 0.01f)
+        assertEquals("CHALLENGING should apply multiplier 7", 14.0f,
+            DifficultyOption.CHALLENGING.calculateAdjustedStrokeWidth(userStrokeWidth), 0.01f)
+        assertEquals("MASTER should apply multiplier 4", 8.0f,
+            DifficultyOption.MASTER.calculateAdjustedStrokeWidth(userStrokeWidth), 0.01f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth handles edge cases`() {
+        // When & Then
+        assertEquals("Should handle zero stroke width", 0.0f,
+            DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(0.0f), 0.01f)
+        assertEquals("Should handle small stroke width", 0.15f,
+            DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(0.01f), 0.01f)
+        assertEquals("Should handle large stroke width", 150.0f,
+            DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(10.0f), 0.01f)
+    }
+
+    // ===== getDisplayName() Tests =====
+
+    @Test
+    fun `getDisplayName returns proper capitalized names`() {
+        // When & Then
+        assertEquals("BEGINNER display name", "Beginner", DifficultyOption.BEGINNER.getDisplayName())
+        assertEquals("CHALLENGING display name", "Challenging", DifficultyOption.CHALLENGING.getDisplayName())
+        assertEquals("MASTER display name", "Master", DifficultyOption.MASTER.getDisplayName())
+    }
+
+    @Test
+    fun `getDisplayName handles custom difficulty option`() {
+        // Given
+        val customOption = DifficultyOption("custom", 10)
+
+        // When & Then
+        assertEquals("Custom option should return capitalized id", "Custom", customOption.getDisplayName())
+    }
+
+    // ===== Comparison Methods Tests =====
+
+    @Test
+    fun `isEasierThan compares difficulty correctly`() {
+        // When & Then
+        assertTrue("BEGINNER should be easier than CHALLENGING",
+            DifficultyOption.BEGINNER.isEasierThan(DifficultyOption.CHALLENGING))
+        assertTrue("BEGINNER should be easier than MASTER",
+            DifficultyOption.BEGINNER.isEasierThan(DifficultyOption.MASTER))
+        assertTrue("CHALLENGING should be easier than MASTER",
+            DifficultyOption.CHALLENGING.isEasierThan(DifficultyOption.MASTER))
+
+        assertFalse("CHALLENGING should not be easier than BEGINNER",
+            DifficultyOption.CHALLENGING.isEasierThan(DifficultyOption.BEGINNER))
+        assertFalse("MASTER should not be easier than CHALLENGING",
+            DifficultyOption.MASTER.isEasierThan(DifficultyOption.CHALLENGING))
+        assertFalse("Option should not be easier than itself",
+            DifficultyOption.BEGINNER.isEasierThan(DifficultyOption.BEGINNER))
+    }
+
+    @Test
+    fun `isHarderThan compares difficulty correctly`() {
+        // When & Then
+        assertTrue("CHALLENGING should be harder than BEGINNER",
+            DifficultyOption.CHALLENGING.isHarderThan(DifficultyOption.BEGINNER))
+        assertTrue("MASTER should be harder than BEGINNER",
+            DifficultyOption.MASTER.isHarderThan(DifficultyOption.BEGINNER))
+        assertTrue("MASTER should be harder than CHALLENGING",
+            DifficultyOption.MASTER.isHarderThan(DifficultyOption.CHALLENGING))
+
+        assertFalse("BEGINNER should not be harder than CHALLENGING",
+            DifficultyOption.BEGINNER.isHarderThan(DifficultyOption.CHALLENGING))
+        assertFalse("CHALLENGING should not be harder than MASTER",
+            DifficultyOption.CHALLENGING.isHarderThan(DifficultyOption.MASTER))
+        assertFalse("Option should not be harder than itself",
+            DifficultyOption.BEGINNER.isHarderThan(DifficultyOption.BEGINNER))
+    }
+
+    // ===== Navigation Methods Tests =====
+
+    @Test
+    fun `getNextHarder returns correct progression`() {
+        // When & Then
+        assertEquals("BEGINNER next harder should be CHALLENGING",
+            DifficultyOption.CHALLENGING, DifficultyOption.BEGINNER.getNextHarder())
+        assertEquals("CHALLENGING next harder should be MASTER",
+            DifficultyOption.MASTER, DifficultyOption.CHALLENGING.getNextHarder())
+        assertNull("MASTER next harder should be null (hardest)",
+            DifficultyOption.MASTER.getNextHarder())
+    }
+
+    @Test
+    fun `getNextEasier returns correct progression`() {
+        // When & Then
+        assertNull("BEGINNER next easier should be null (easiest)",
+            DifficultyOption.BEGINNER.getNextEasier())
+        assertEquals("CHALLENGING next easier should be BEGINNER",
+            DifficultyOption.BEGINNER, DifficultyOption.CHALLENGING.getNextEasier())
+        assertEquals("MASTER next easier should be CHALLENGING",
+            DifficultyOption.CHALLENGING, DifficultyOption.MASTER.getNextEasier())
+    }
+
+    // ===== Business Logic Tests =====
+
+    @Test
+    fun `difficulty progression maintains consistent multiplier ratios`() {
+        // Given
+        val beginner = DifficultyOption.BEGINNER
+        val challenging = DifficultyOption.CHALLENGING
+        val master = DifficultyOption.MASTER
 
         // When
-        val uniqueIds = allOptions.map { it.id }.toSet()
+        val beginnerToChallengingRatio = beginner.multiplier.toFloat() / challenging.multiplier.toFloat()
+        val challengingToMasterRatio = challenging.multiplier.toFloat() / master.multiplier.toFloat()
 
-        // Then
-        assertEquals("All difficulty options should have unique ids",
-            allOptions.size, uniqueIds.size)
+        // Then - Ratios should be reasonable (not too extreme)
+        assertTrue("Beginner to Challenging ratio should be reasonable",
+            beginnerToChallengingRatio >= 1.5f && beginnerToChallengingRatio <= 3.0f)
+        assertTrue("Challenging to Master ratio should be reasonable",
+            challengingToMasterRatio >= 1.5f && challengingToMasterRatio <= 3.0f)
     }
 
     @Test
-    fun `all companion objects have unique names`() {
-        // Given
-        val allOptions = listOf(
-            DifficultyOption.BEGINNER,
-            DifficultyOption.CHALLENGING,
-            DifficultyOption.MASTER
-        )
-
+    fun `all difficulty options have positive multipliers`() {
         // When
-        val uniqueNames = allOptions.map { it.name }.toSet()
+        val allOptions = DifficultyOption.getAllOptions()
 
         // Then
-        assertEquals("All difficulty options should have unique names",
-            allOptions.size, uniqueNames.size)
+        allOptions.forEach { option ->
+            assertTrue("${option.id} should have positive multiplier", option.multiplier > 0)
+        }
     }
 
     @Test
-    fun `all companion objects have unique multipliers`() {
-        // Given
-        val allOptions = listOf(
-            DifficultyOption.BEGINNER,
-            DifficultyOption.CHALLENGING,
-            DifficultyOption.MASTER
-        )
-
+    fun `all difficulty options have non-empty ids`() {
         // When
-        val uniqueMultipliers = allOptions.map { it.multiplier }.toSet()
+        val allOptions = DifficultyOption.getAllOptions()
 
         // Then
-        assertEquals("All difficulty options should have unique multipliers",
-            allOptions.size, uniqueMultipliers.size)
+        allOptions.forEach { option ->
+            assertFalse("${option.id} should have non-empty id", option.id.isBlank())
+        }
     }
 
     @Test
-    fun `DifficultyOption equality works correctly`() {
+    fun `custom difficulty option works correctly`() {
         // Given
-        val option1 = DifficultyOption("test", "Test", 10)
-        val option2 = DifficultyOption("test", "Test", 10)
-        val option3 = DifficultyOption("test", "Test", 5)
+        val customOption = DifficultyOption("expert", 2)
 
-        // Then
-        assertEquals("Identical options should be equal", option1, option2)
-        assertEquals("Identical options should have same hashCode", option1.hashCode(), option2.hashCode())
-        assertNotEquals("Options with different multipliers should not be equal", option1, option3)
-    }
+        // When & Then
+        assertEquals("Custom option should have correct id", "expert", customOption.id)
+        assertEquals("Custom option should have correct multiplier", 2, customOption.multiplier)
+        assertEquals("Custom option should calculate stroke width", 4.0f,
+            customOption.calculateAdjustedStrokeWidth(2.0f), 0.01f)
+        assertEquals("Custom option should have display name", "Expert", customOption.getDisplayName())
 
-    @Test
-    fun `companion objects are consistent across multiple access`() {
-        // Given & When
-        val beginner1 = DifficultyOption.BEGINNER
-        val beginner2 = DifficultyOption.BEGINNER
-
-        // Then
-        assertSame("BEGINNER companion object should be the same instance", beginner1, beginner2)
-        assertEquals("BEGINNER companion object should be equal", beginner1, beginner2)
+        // Test comparisons with existing options
+        assertTrue("Custom expert should be harder than master",
+            customOption.isHarderThan(DifficultyOption.MASTER))
+        assertFalse("Custom expert should not be easier than master",
+            customOption.isEasierThan(DifficultyOption.MASTER))
     }
 }
