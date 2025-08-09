@@ -84,4 +84,11 @@ interface DrawingResourceRepository {
      * @return Flow of list of matching drawing resources
      */
     suspend fun searchResources(searchQuery: String): Flow<List<DrawingResource>>
+
+    /**
+     * Get a random drawing resource from available assets
+     * Useful for current flat structure implementation
+     * @return A random drawing resource, or null if none available
+     */
+    suspend fun getRandomResource(): DrawingResource?
 }
