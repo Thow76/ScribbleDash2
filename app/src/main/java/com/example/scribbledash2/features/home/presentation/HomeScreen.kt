@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.scribbledash2.features.home.components.HomeAppBar
 import com.example.scribbledash2.features.home.components.HomeBottomBar
@@ -29,8 +30,7 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 @Composable
 fun HomeScreen(
     onGameModeSelected: () -> Unit,
-    viewModel: HomeViewModel = viewModel()
-) {
+    viewModel: HomeViewModel = hiltViewModel()) {
     // Collect the UI state from the ViewModel
     val uiState by viewModel.uiState.collectAsState()
 

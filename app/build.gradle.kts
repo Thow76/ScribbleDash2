@@ -49,6 +49,10 @@ android {
         compose = true
     }
 
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.4"
+    }
+
     // This ensures coverage data is properly generated for Compose
     testCoverage {
         jacocoVersion = "0.8.11" // Updated to support newer Java versions
@@ -98,14 +102,14 @@ tasks.register<JacocoReport>("jacocoTestReport") {
     )
 
     // Search for class files
-    val javaClasses = fileTree("${project.buildDir}") {
+    val javaClasses = fileTree(layout.buildDirectory) {
         include(
             "**/classes/*/debug/**/*.class"
         )
         exclude(excludes)
     }
 
-    val kotlinClasses = fileTree("${project.buildDir}") {
+    val kotlinClasses = fileTree(layout.buildDirectory) {
         include(
             "**/tmp/kotlin-classes/debug/**/*.class"
         )
@@ -124,7 +128,7 @@ tasks.register<JacocoReport>("jacocoTestReport") {
     ))
 
     // Look for execution data files in multiple possible locations
-    val execDataFiles = fileTree(project.buildDir) {
+    val execDataFiles = fileTree(layout.buildDirectory) {
         include(
             // Unit test data
             "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",

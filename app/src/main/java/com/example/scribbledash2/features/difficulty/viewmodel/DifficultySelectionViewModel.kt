@@ -5,6 +5,8 @@ import com.example.scribbledash2.features.difficulty.domain.usecase.GetDifficult
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,9 +15,10 @@ import kotlinx.coroutines.flow.asStateFlow
  * ViewModel for the Difficulty Selection screen
  * Now uses domain layer for business logic
  */
-class DifficultySelectionViewModel : ViewModel() {
-
-    private val getDifficultyOptionsUseCase = GetDifficultyOptionsUseCase()
+@HiltViewModel
+class DifficultySelectionViewModel @Inject constructor(
+    private val getDifficultyOptionsUseCase: GetDifficultyOptionsUseCase
+) : ViewModel() {
 
     // Private mutable state flow
     private val _uiState = MutableStateFlow(DifficultyUiState())

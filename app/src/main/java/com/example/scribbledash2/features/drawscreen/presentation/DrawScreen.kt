@@ -9,6 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -18,6 +19,7 @@ import com.example.scribbledash2.features.drawscreen.components.DrawScreenTopBar
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewModel
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
+import dagger.hilt.android.lifecycle.HiltViewModel
 
 /**
  * DrawScreen composable that provides the drawing interface for users
@@ -31,7 +33,7 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 fun DrawScreen(
     difficulty: String,
     navController: NavController,
-    viewModel: DrawScreenViewModel = viewModel()
+    viewModel: DrawScreenViewModel = hiltViewModel()
 ) {
     // Initialize ViewModel with difficulty
     LaunchedEffect(difficulty) {

@@ -4,6 +4,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenUiState
@@ -16,7 +18,8 @@ import kotlinx.coroutines.launch
 /**
  * ViewModel for the DrawScreen that manages drawing state and operations
  */
-class DrawScreenViewModel : ViewModel() {
+@HiltViewModel
+class DrawScreenViewModel @Inject constructor() : ViewModel() {
 
     // Private mutable state flow
     private val _uiState = MutableStateFlow(DrawScreenUiState())

@@ -1,12 +1,13 @@
 package com.example.scribbledash2.features.difficulty.domain.usecase
 
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
+import javax.inject.Inject
 
 /**
  * Use case for managing difficulty selection business logic
  * Encapsulates all difficulty-related operations and rules
  */
-class GetDifficultyOptionsUseCase {
+class GetDifficultyOptionsUseCase @Inject constructor() {
 
     /**
      * Get all available difficulty options in the correct order
@@ -30,41 +31,15 @@ class GetDifficultyOptionsUseCase {
      * @return True if the ID corresponds to a valid difficulty option
      */
     fun isValidDifficultyId(difficultyId: String): Boolean {
-        return DifficultyOption.findById(difficultyId) != null
+        return DifficultyOption.getAllOptions().any { it.id == difficultyId }
     }
 
     /**
-     * Get difficulty option by ID with fallback to default
-     * @param difficultyId The ID to look up
-     * @return The difficulty option or default if not found
+     * Get difficulty option by ID
+     * @param difficultyId The ID to search for
+     * @return The difficulty option if found, null otherwise
      */
-    fun getDifficultyOptionById(difficultyId: String): DifficultyOption {
-        return DifficultyOption.findById(difficultyId) ?: getDefaultOption()
-    }
-
-    /**
-     * Recommend next difficulty based on user performance
-     * @param currentDifficulty Current difficulty level
-     * @param performanceScore Score indicating user performance (0.0 to 1.0)
-     * @return Recommended difficulty option
-     */
-    fun recommendNextDifficulty(
-        currentDifficulty: DifficultyOption,
-        performanceScore: Double
-    ): DifficultyOption {
-        return when {
-            performanceScore >= 0.8 -> {
-                // High performance - suggest harder difficulty
-                currentDifficulty.getNextHarder() ?: currentDifficulty
-            }
-            performanceScore < 0.3 -> {
-                // Low performance - suggest easier difficulty
-                currentDifficulty.getNextEasier() ?: currentDifficulty
-            }
-            else -> {
-                // Medium performance - keep current difficulty
-                currentDifficulty
-            }
-        }
+    fun getDifficultyById(difficultyId: String): DifficultyOption? {
+        return DifficultyOption.getAllOptions().find { it.id == difficultyId }
     }
 }

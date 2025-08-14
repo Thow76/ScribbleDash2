@@ -1,6 +1,8 @@
 package com.example.scribbledash2.features.home.viewmodel
 
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import com.example.scribbledash2.features.home.state.GameMode
 import com.example.scribbledash2.features.home.state.HomeEvent
 import com.example.scribbledash2.features.home.state.HomeUiState
@@ -11,7 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * ViewModel for the HomeScreen following MVVM + StateFlow pattern
  */
-class HomeViewModel : ViewModel() {
+@HiltViewModel
+class HomeViewModel @Inject constructor() : ViewModel() {
 
     // Private mutable state flow that stores the current UI state
     private val _uiState = MutableStateFlow(HomeUiState())
