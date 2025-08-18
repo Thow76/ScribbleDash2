@@ -148,11 +148,11 @@ class GetDifficultyOptionsUseCaseTest {
     fun `getDifficultyOptionById should return correct options for valid IDs`() {
         // When & Then
         assertEquals("Should return BEGINNER for 'beginner'",
-            DifficultyOption.BEGINNER, useCase.getDifficultyOptionById("beginner"))
+            DifficultyOption.BEGINNER, useCase.getDifficultyById("beginner"))
         assertEquals("Should return CHALLENGING for 'challenging'",
-            DifficultyOption.CHALLENGING, useCase.getDifficultyOptionById("challenging"))
+            DifficultyOption.CHALLENGING, useCase.getDifficultyById("challenging"))
         assertEquals("Should return MASTER for 'master'",
-            DifficultyOption.MASTER, useCase.getDifficultyOptionById("master"))
+            DifficultyOption.MASTER, useCase.getDifficultyById("master"))
     }
 
     @Test
@@ -162,13 +162,13 @@ class GetDifficultyOptionsUseCaseTest {
 
         // When & Then
         assertEquals("Should return default for empty string",
-            defaultOption, useCase.getDifficultyOptionById(""))
+            defaultOption, useCase.getDifficultyById(""))
         assertEquals("Should return default for invalid ID",
-            defaultOption, useCase.getDifficultyOptionById("invalid"))
+            defaultOption, useCase.getDifficultyById("invalid"))
         assertEquals("Should return default for wrong case",
-            defaultOption, useCase.getDifficultyOptionById("BEGINNER"))
+            defaultOption, useCase.getDifficultyById("BEGINNER"))
         assertEquals("Should return default for null-like input",
-            defaultOption, useCase.getDifficultyOptionById("null"))
+            defaultOption, useCase.getDifficultyById("null"))
     }
 
     @Test
@@ -178,13 +178,13 @@ class GetDifficultyOptionsUseCaseTest {
 
         // When & Then
         assertEquals("Should handle whitespace",
-            defaultOption, useCase.getDifficultyOptionById("   "))
+            defaultOption, useCase.getDifficultyById("   "))
         assertEquals("Should handle numeric input",
-            defaultOption, useCase.getDifficultyOptionById("123"))
+            defaultOption, useCase.getDifficultyById("123"))
         assertEquals("Should handle special characters",
-            defaultOption, useCase.getDifficultyOptionById("@#$"))
+            defaultOption, useCase.getDifficultyById("@#$"))
         assertEquals("Should handle very long input",
-            defaultOption, useCase.getDifficultyOptionById("a".repeat(1000)))
+            defaultOption, useCase.getDifficultyById("a".repeat(1000)))
     }
 
     // ===== Business Logic Integration Tests =====
@@ -203,7 +203,7 @@ class GetDifficultyOptionsUseCaseTest {
             assertTrue("Option ${option.id} should be valid",
                 useCase.isValidDifficultyId(option.id))
             assertEquals("Should retrieve same option by ID",
-                option, useCase.getDifficultyOptionById(option.id))
+                option, useCase.getDifficultyById(option.id))
         }
     }
 

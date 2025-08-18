@@ -2,9 +2,9 @@ package com.example.scribbledash2.features.difficulty.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
+import com.example.scribbledash2.features.difficulty.domain.usecase.GetDifficultyOptionsUseCase
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
-import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -15,6 +15,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assert.*
+import org.mockito.Mock
+import org.mockito.MockitoAnnotations
+import org.mockito.kotlin.whenever
 
 @ExperimentalCoroutinesApi
 class DifficultySelectionViewModelTest {
@@ -25,9 +28,22 @@ class DifficultySelectionViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var viewModel: DifficultySelectionViewModel
 
+    @Mock
+    private lateinit var mockGetDifficultyOptionsUseCase: GetDifficultyOptionsUseCase
+
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        MockitoAnnotations.openMocks(this)
+
+        // Setup mock to return standard difficulty options
+        whenever(mockGetDifficultyOptionsUseCase.execute()).thenReturn(
+            listOf(
+                DifficultyOption.BEGINNER,
+                DifficultyOption.CHALLENGING,
+                DifficultyOption.MASTER
+            )
+        )
     }
 
     @After
@@ -40,7 +56,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `initial state should load difficulty options correctly`() = runTest {
         // When - Creating the ViewModel will trigger loadDifficultyOptions in init
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         // Then - Initial state after creation is observed
@@ -70,7 +86,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `initial state should handle loading state correctly`() = runTest {
         // When - Creating ViewModel
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
 
         // Then - Initial state should show completion of loading
         // Note: The ViewModel loads synchronously in this implementation,
@@ -86,8 +102,8 @@ class DifficultySelectionViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
         val finalState = viewModel.uiState.first()
 
-        // State should remain consistent after scheduler advancement
-        assertEquals("State should remain consistent", initialState, finalState)
+        // State should remain consistent since loading is synchronous
+        assertEquals("State should remain consistent after scheduler advancement", initialState, finalState)
         assertFalse("Final state should not be loading", finalState.isLoading)
         assertNull("Final state should not have error", finalState.error)
     }
@@ -97,7 +113,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `onEvent with DifficultySelected should handle selection correctly`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         val selectedDifficulty = DifficultyOption.CHALLENGING
@@ -117,7 +133,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `onEvent with Retry should reload difficulty options`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         val initialState = viewModel.uiState.first()
@@ -139,7 +155,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `multiple events should be handled correctly in sequence`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         // When - Send multiple events in sequence
@@ -164,7 +180,7 @@ class DifficultySelectionViewModelTest {
         val stateHistory = mutableListOf<DifficultyUiState>()
 
         // When
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
 
         // Collect all emitted states
         val job = launch {
@@ -188,7 +204,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `uiState should maintain immutability`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         // When - Get the current state
@@ -224,7 +240,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `viewModel should properly integrate with GetDifficultyOptionsUseCase`() = runTest {
         // When
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         // Then
@@ -253,7 +269,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `difficulty options should be properly converted from domain to UI`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         // When
@@ -295,7 +311,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `retry event should clear any existing error state`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         // When - Trigger retry (even if no error exists)
@@ -315,7 +331,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `viewModel should handle rapid successive events correctly`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         // When - Fire events rapidly
@@ -337,7 +353,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `viewModel should maintain state consistency across operations`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         val initialState = viewModel.uiState.first()
@@ -370,7 +386,7 @@ class DifficultySelectionViewModelTest {
     @Test
     fun `uiState flow should be cold and replayable`() = runTest {
         // Given
-        viewModel = DifficultySelectionViewModel()
+        viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
         // When - Multiple collectors observe the flow
