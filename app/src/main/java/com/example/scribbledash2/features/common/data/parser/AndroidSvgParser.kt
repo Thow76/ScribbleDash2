@@ -148,7 +148,6 @@ class AndroidSvgParser {
                         updateBounds(path)
                     }
                 }
-
                 // Parse path-specific stroke width
                 val pathStrokeWidth = attrs.getValue("stroke-width")
                 if (pathStrokeWidth != null) {
