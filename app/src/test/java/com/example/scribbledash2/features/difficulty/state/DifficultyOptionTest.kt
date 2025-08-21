@@ -131,6 +131,147 @@ class DifficultyOptionTest {
             DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(10.0f), 0.01f)
     }
 
+    @Test
+    fun `calculateAdjustedStrokeWidth returns correct multiplier for BEGINNER difficulty`() {
+        // Given
+        val userStrokeWidth = 2.0f
+
+        // When
+        val result = DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        val expected = userStrokeWidth * 15 // BEGINNER multiplier is 15
+        assertEquals("BEGINNER difficulty should multiply by 15", expected, result, 0.001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth returns correct multiplier for CHALLENGING difficulty`() {
+        // Given
+        val userStrokeWidth = 3.0f
+
+        // When
+        val result = DifficultyOption.CHALLENGING.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        val expected = userStrokeWidth * 7 // CHALLENGING multiplier is 7
+        assertEquals("CHALLENGING difficulty should multiply by 7", expected, result, 0.001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth returns correct multiplier for MASTER difficulty`() {
+        // Given
+        val userStrokeWidth = 4.0f
+
+        // When
+        val result = DifficultyOption.MASTER.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        val expected = userStrokeWidth * 4 // MASTER multiplier is 4
+        assertEquals("MASTER difficulty should multiply by 4", expected, result, 0.001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth handles zero stroke width correctly`() {
+        // Given
+        val userStrokeWidth = 0.0f
+
+        // When
+        val result = DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        assertEquals("Zero stroke width should remain zero", 0.0f, result, 0.001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth handles very small positive values`() {
+        // Given
+        val userStrokeWidth = 0.001f
+
+        // When
+        val result = DifficultyOption.CHALLENGING.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        val expected = 0.001f * 7
+        assertEquals("Very small values should be calculated correctly", expected, result, 0.0001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth handles large stroke width values`() {
+        // Given
+        val userStrokeWidth = 1000.0f
+
+        // When
+        val result = DifficultyOption.MASTER.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        val expected = 1000.0f * 4
+        assertEquals("Large values should be calculated correctly", expected, result, 0.001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth handles decimal stroke width values`() {
+        // Given
+        val userStrokeWidth = 2.5f
+
+        // When
+        val result = DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        val expected = 2.5f * 15
+        assertEquals("Decimal values should be calculated correctly", expected, result, 0.001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth maintains floating point precision`() {
+        // Given
+        val userStrokeWidth = 1.0f / 3.0f // Repeating decimal
+
+        // When
+        val result = DifficultyOption.CHALLENGING.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        val expected = (1.0f / 3.0f) * 7
+        assertEquals("Floating point precision should be maintained", expected, result, 0.0001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth produces different results for different difficulties`() {
+        // Given
+        val userStrokeWidth = 5.0f
+
+        // When
+        val beginnerResult = DifficultyOption.BEGINNER.calculateAdjustedStrokeWidth(userStrokeWidth)
+        val challengingResult = DifficultyOption.CHALLENGING.calculateAdjustedStrokeWidth(userStrokeWidth)
+        val masterResult = DifficultyOption.MASTER.calculateAdjustedStrokeWidth(userStrokeWidth)
+
+        // Then
+        assertTrue("BEGINNER should produce larger stroke width than CHALLENGING",
+            beginnerResult > challengingResult)
+        assertTrue("CHALLENGING should produce larger stroke width than MASTER",
+            challengingResult > masterResult)
+        assertTrue("BEGINNER should produce largest stroke width",
+            beginnerResult > masterResult)
+
+        // Verify exact values
+        assertEquals("BEGINNER result should be correct", 75.0f, beginnerResult, 0.001f)
+        assertEquals("CHALLENGING result should be correct", 35.0f, challengingResult, 0.001f)
+        assertEquals("MASTER result should be correct", 20.0f, masterResult, 0.001f)
+    }
+
+    @Test
+    fun `calculateAdjustedStrokeWidth handles edge case of Float MAX_VALUE`() {
+        // Given
+        val userStrokeWidth = Float.MAX_VALUE / 10 // Avoid overflow
+
+        // When
+        val result = DifficultyOption.MASTER.calculateAdjustedStrokeWidth(userStrokeWidth) // Smallest multiplier
+
+        // Then
+        assertTrue("Should handle large values without overflow", result.isFinite())
+        assertEquals("Should calculate correctly for large values",
+            (Float.MAX_VALUE / 10) * 4, result, 0.001f)
+    }
+
     // ===== getDisplayName() Tests =====
 
     @Test
