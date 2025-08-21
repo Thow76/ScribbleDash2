@@ -3,7 +3,6 @@ package com.example.scribbledash2.features.common.domain.model
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Matrix
-import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 
 /**
  * Represents a drawing resource loaded from SVG assets for the comparison algorithm.
@@ -12,20 +11,11 @@ import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOpti
 data class DrawingResource(
     val id: String, // provides unique identification for cache lookup
     val name: String,
-    val difficulty: DifficultyOption, // Now uses the feature's domain model
     val paths: List<Path>, // property stores the parsed SVG path data
     val originalBounds: RectF, // captures the SVG's coordinate system
     val strokeWidth: Float, //  preserves the original SVG stroke information
     val category: String? = null // enables organized resource management
 ) {
-    /**
-     * Get stroke width adjusted for the specified difficulty level
-     * Now uses the domain model's built-in calculation
-     */
-    fun getDifficultyAdjustedStrokeWidth(userStrokeWidth: Float): Float {
-        return difficulty.calculateAdjustedStrokeWidth(userStrokeWidth)
-    }
-
     /**
      * Get normalized paths for comparison algorithm according to README specs:
      * 1. Compute bounding boxes
@@ -75,13 +65,6 @@ data class DrawingResource(
     }
 
     /**
-     * Create a copy of this drawing resource with different difficulty settings
-     */
-    fun withDifficulty(newDifficulty: DifficultyOption): DrawingResource {
-        return copy(difficulty = newDifficulty)
-    }
-
-    /**
      * Get the total path length for scoring algorithm
      */
     fun getTotalPathLength(): Float {
@@ -90,7 +73,7 @@ data class DrawingResource(
         return paths.sumOf { path ->
             // Path length calculation would go here
             // This is a simplified placeholder
-            0.0 // Return Double instead of Float to resolve sumOf ambiguity
+            0.0
         }.toFloat()
     }
 }

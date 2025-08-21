@@ -3,7 +3,6 @@ package com.example.scribbledash2.features.common.domain.utils
 import android.graphics.Path
 import android.graphics.RectF
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
-import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.InputStream
@@ -18,13 +17,11 @@ class SvgParser {
      * Parse an SVG file from InputStream and convert to DrawingResource
      * @param inputStream The SVG file input stream
      * @param resourceId Unique identifier for the resource
-     * @param difficulty Difficulty level for the drawing
      * @return Parsed DrawingResource or null if parsing fails
      */
     suspend fun parseFromInputStream(
         inputStream: InputStream,
-        resourceId: String,
-        difficulty: DifficultyOption
+        resourceId: String
     ): DrawingResource? {
         return try {
             val factory = XmlPullParserFactory.newInstance()
@@ -127,7 +124,6 @@ class SvgParser {
             DrawingResource(
                 id = resourceId,
                 name = name,
-                difficulty = difficulty,
                 paths = paths,
                 originalBounds = bounds,
                 strokeWidth = strokeWidth,

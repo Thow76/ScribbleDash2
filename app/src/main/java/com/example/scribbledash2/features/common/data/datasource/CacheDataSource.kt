@@ -98,15 +98,21 @@ class CacheDataSource(
     }
 
     /**
-     * Get cached resources by difficulty level
+     * Get all cached resources (alias for getAllCachedResources for compatibility)
      */
-    suspend fun getCachedResourcesByDifficulty(difficultyId: String): List<DrawingResource> = cacheMutex.withLock {
-        val currentTime = System.currentTimeMillis()
-        return resourceCache.values.filter { resource ->
-            val metadata = cacheMetadata[resource.id]
-            resource.difficulty.id == difficultyId &&
-            metadata != null &&
-            isCacheValid(metadata, currentTime)
+    suspend fun getCachedResources(): List<DrawingResource> = getAllCachedResources()
+
+    /**
+     * Cache multiple resources at once
+     */
+    suspend fun cacheResources(resources: List<DrawingResource>): Boolean {
+        return try {
+            resources.forEach { resource ->
+                cacheResource(resource)
+            }
+            true
+        } catch (e: Exception) {
+            false
         }
     }
 

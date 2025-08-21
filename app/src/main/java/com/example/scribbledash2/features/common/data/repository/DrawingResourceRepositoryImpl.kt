@@ -5,7 +5,6 @@ import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.common.domain.model.CacheStatus
 import com.example.scribbledash2.features.common.data.datasource.AssetSvgDataSource
 import com.example.scribbledash2.features.common.data.datasource.CacheDataSource
-import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -18,42 +17,18 @@ class DrawingResourceRepositoryImpl(
     private val cacheDataSource: CacheDataSource
 ) : DrawingResourceRepository {
 
-    override suspend fun loadResourcesByDifficulty(difficulty: DifficultyOption): Flow<List<DrawingResource>> = flow {
-        // Check cache first
-        val cachedResources = cacheDataSource.getCachedResourcesByDifficulty(difficulty.id)
-        if (cachedResources.isNotEmpty()) {
-            emit(cachedResources)
-            return@flow
-        }
-
-        // Load from assets if not in cache
-        val resources = assetDataSource.loadResourcesByDifficulty(difficulty)
-
-        // Cache the loaded resources
-        resources.forEach { resource ->
-            cacheDataSource.cacheResource(resource)
-        }
-
-        emit(resources)
-    }
-
     override suspend fun loadAllResources(): Flow<List<DrawingResource>> = flow {
-        // Check cache first
-        val cachedResources = cacheDataSource.getAllCachedResources()
+        // First try to get cached resources
+        val cachedResources = cacheDataSource.getCachedResources()
         if (cachedResources.isNotEmpty()) {
             emit(cachedResources)
-            return@flow
+        } else {
+            // Load from assets if no cache available
+            val resources = assetDataSource.loadAllSvgResources()
+            // Cache the loaded resources
+            cacheDataSource.cacheResources(resources)
+            emit(resources)
         }
-
-        // Load from assets if not in cache
-        val resources = assetDataSource.loadAllResources()
-
-        // Cache all loaded resources
-        resources.forEach { resource ->
-            cacheDataSource.cacheResource(resource)
-        }
-
-        emit(resources)
     }
 
     override suspend fun getResourceById(resourceId: String): DrawingResource? {

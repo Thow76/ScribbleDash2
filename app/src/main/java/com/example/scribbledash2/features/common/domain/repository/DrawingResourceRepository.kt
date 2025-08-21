@@ -2,7 +2,6 @@ package com.example.scribbledash2.features.common.domain.repository
 
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.common.domain.model.CacheStatus
-import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -12,17 +11,17 @@ import kotlinx.coroutines.flow.Flow
 interface DrawingResourceRepository {
 
     /**
-     * Load drawing resources from assets based on difficulty level
-     * @param difficulty The difficulty level to filter resources
-     * @return Flow of list of drawing resources
-     */
-    suspend fun loadResourcesByDifficulty(difficulty: DifficultyOption): Flow<List<DrawingResource>>
-
-    /**
-     * Load all available drawing resources
-     * @return Flow of list of all drawing resources
+     * Load all drawing resources from assets
+     * Resources are not filtered by difficulty - difficulty only affects comparison algorithm
+     * @return Flow of all available drawing resources
      */
     suspend fun loadAllResources(): Flow<List<DrawingResource>>
+
+    /**
+     * Get a random drawing resource for the game
+     * @return A randomly selected drawing resource
+     */
+    suspend fun getRandomResource(): DrawingResource?
 
     /**
      * Get a specific drawing resource by ID
@@ -84,11 +83,4 @@ interface DrawingResourceRepository {
      * @return Flow of list of matching drawing resources
      */
     suspend fun searchResources(searchQuery: String): Flow<List<DrawingResource>>
-
-    /**
-     * Get a random drawing resource from available assets
-     * Useful for current flat structure implementation
-     * @return A random drawing resource, or null if none available
-     */
-    suspend fun getRandomResource(): DrawingResource?
 }
