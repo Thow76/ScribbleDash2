@@ -2,7 +2,6 @@ package com.example.scribbledash2.features.common.data.datasource
 
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.common.domain.model.CacheStatus
-import com.example.scribbledash2.features.common.domain.model.CacheConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

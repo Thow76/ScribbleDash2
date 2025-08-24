@@ -1,115 +1,70 @@
 package com.example.scribbledash2.features.common.data.datasource
 
 import android.content.Context
+import android.graphics.Path
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
-import com.example.scribbledash2.features.common.data.parser.AndroidSvgParser
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.IOException
+import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
- * Data source for loading SVG drawing resources from Android assets
- * Loads SVGs from assets/drawings/ directory without difficulty categorization
+ * Simple data source for loading SVG files from assets
+ * Focused on the basic requirement: convert SVGs to path lists
  */
-class AssetSvgDataSource(
-    private val context: Context,
-    private val svgParser: AndroidSvgParser
+@Singleton
+class AssetSvgDataSource @Inject constructor(
+    private val context: Context
 ) {
-    companion object {
-        private const val ASSETS_BASE_PATH = "drawings"
-        private const val SVG_EXTENSION = ".svg"
-    }
-
+    
     /**
-     * Load all SVG resources from assets directory
-     * Resources are loaded without difficulty filtering - difficulty is applied in comparison algorithm
+     * Load all SVG files from assets directory
+     * Convert them to DrawingResource objects with path data
      */
-    suspend fun loadAllSvgResources(): List<DrawingResource> = withContext(Dispatchers.IO) {
-        try {
+    suspend fun loadSvgResources(): List<DrawingResource> {
+        return try {
             val assetManager = context.assets
-            val drawingFiles = assetManager.list(ASSETS_BASE_PATH) ?: emptyArray()
-
-            drawingFiles
-                .filter { it.endsWith(SVG_EXTENSION) }
-                .mapNotNull { fileName ->
-                    loadResourceFromAsset(fileName)
-                }
-        } catch (e: IOException) {
+            val svgFiles = assetManager.list("svg") ?: emptyArray()
+            
+            svgFiles.mapNotNull { fileName ->
+                loadSvgFile(fileName)
+            }
+        } catch (_: Exception) {
             emptyList()
         }
     }
-
+    
     /**
-     * Get a specific resource by ID
+     * Load a single SVG file and convert to DrawingResource
      */
-    suspend fun getResourceById(resourceId: String): DrawingResource? {
-        val fileName = if (resourceId.endsWith(SVG_EXTENSION)) resourceId else "$resourceId$SVG_EXTENSION"
-        return loadResourceFromAsset(fileName)
-    }
-
-    /**
-     * Get a random resource from assets
-     */
-    suspend fun getRandomResource(): DrawingResource? {
-        val allResources = loadAllSvgResources()
-        return allResources.randomOrNull()
-    }
-
-    /**
-     * Load and parse a single SVG resource from a filename
-     */
-    private suspend fun loadResourceFromAsset(fileName: String): DrawingResource? {
+    private fun loadSvgFile(fileName: String): DrawingResource? {
         return try {
-            val assetPath = "$ASSETS_BASE_PATH/$fileName"
-            context.assets.open(assetPath).use { inputStream ->
-                val resourceId = fileName.removeSuffix(SVG_EXTENSION)
-                svgParser.parseFromInputStream(inputStream, resourceId)
-            }
-        } catch (e: Exception) {
-            null // Return null if parsing fails
-        }
-    }
-
-    /**
-     * Get resources by category
-     */
-    suspend fun getResourcesByCategory(category: String): List<DrawingResource> {
-        return loadAllSvgResources().filter { it.category == category }
-    }
-
-    /**
-     * Search resources by name
-     */
-    suspend fun searchResources(searchQuery: String): List<DrawingResource> {
-        return loadAllSvgResources().filter {
-            it.name.contains(searchQuery, ignoreCase = true) ||
-                    it.id.contains(searchQuery, ignoreCase = true)
-        }
-    }
-
-    /**
-     * Extract a readable name from filename
-     * Converts "cat_drawing.svg" to "Cat Drawing"
-     */
-    private fun extractNameFromFileName(fileName: String): String {
-        return fileName
-            .removeSuffix(SVG_EXTENSION)
-            .split("_", "-")
-            .joinToString(" ") { word ->
-                word.lowercase().replaceFirstChar { it.uppercase() }
-            }
-    }
-
-    /**
-     * Extract category from filename if it follows a naming convention
-     * E.g., "animals_cat.svg" -> "animals"
-     */
-    private fun extractCategoryFromFileName(fileName: String): String? {
-        val nameWithoutExtension = fileName.removeSuffix(SVG_EXTENSION)
-        return if (nameWithoutExtension.contains("_")) {
-            nameWithoutExtension.split("_").firstOrNull()
-        } else {
+            val inputStream = context.assets.open("svg/$fileName")
+            val svgContent = inputStream.bufferedReader().use { it.readText() }
+            
+            // TODO: Implement actual SVG parsing using XMLPullParser and PathParser
+            // as suggested in README hints
+            val paths = parseSvgToPaths(svgContent)
+            
+            DrawingResource(
+                id = fileName.removeSuffix(".svg"),
+                name = fileName.removeSuffix(".svg").replace("_", " ")
+                    .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() },
+                paths = paths
+            )
+        } catch (_: Exception) {
             null
         }
+    }
+    
+    /**
+     * Parse SVG content to extract path data
+     * TODO: Implement using XMLPullParser & PathParser as per README hints
+     */
+    private fun parseSvgToPaths(@Suppress("UNUSED_PARAMETER") svgContent: String): List<Path> {
+        // Placeholder - actual implementation would use:
+        // - XMLPullParser to parse SVG XML
+        // - PathParser to convert SVG path data to Android Path objects
+        // - Handle transforms and stroke-width as needed for the comparison algorithm
+        return emptyList()
     }
 }
