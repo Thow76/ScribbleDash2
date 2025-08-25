@@ -1,70 +1,55 @@
 package com.example.scribbledash2.features.common.data.datasource
 
 import android.content.Context
-import android.graphics.Path
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
-import java.util.Locale
+import com.example.scribbledash2.features.common.domain.utils.SvgParser
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Simple data source for loading SVG files from assets
- * Focused on the basic requirement: convert SVGs to path lists
+ * Data source for loading SVG files from assets, using in-memory cache
  */
 @Singleton
 class AssetSvgDataSource @Inject constructor(
-    private val context: Context
+    private val context: Context,
+    private val cacheDataSource: CacheDataSource, // Inject cache
+    private val svgParser: SvgParser // Directly use SvgParser
 ) {
-    
     /**
-     * Load all SVG files from assets directory
-     * Convert them to DrawingResource objects with path data
+     * Load all SVG files from assets directory, using cache
      */
     suspend fun loadSvgResources(): List<DrawingResource> {
+        val cached = cacheDataSource.getAllCachedResources()
+        if (cached.isNotEmpty()) return cached
+
         return try {
             val assetManager = context.assets
             val svgFiles = assetManager.list("svg") ?: emptyArray()
-            
-            svgFiles.mapNotNull { fileName ->
+            val resources = svgFiles.mapNotNull { fileName ->
                 loadSvgFile(fileName)
             }
+            resources.forEach { cacheDataSource.cacheResource(it) }
+            resources
         } catch (_: Exception) {
             emptyList()
         }
     }
-    
+
     /**
-     * Load a single SVG file and convert to DrawingResource
+     * Load a single SVG file and convert to DrawingResource, using cache
      */
-    private fun loadSvgFile(fileName: String): DrawingResource? {
+    suspend fun loadSvgFile(fileName: String): DrawingResource? {
+        val resourceId = fileName.removeSuffix(".svg")
+        val cached = cacheDataSource.getAllCachedResources().find { it.id == resourceId }
+        if (cached != null) return cached
+
         return try {
             val inputStream = context.assets.open("svg/$fileName")
-            val svgContent = inputStream.bufferedReader().use { it.readText() }
-            
-            // TODO: Implement actual SVG parsing using XMLPullParser and PathParser
-            // as suggested in README hints
-            val paths = parseSvgToPaths(svgContent)
-            
-            DrawingResource(
-                id = fileName.removeSuffix(".svg"),
-                name = fileName.removeSuffix(".svg").replace("_", " ")
-                    .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() },
-                paths = paths
-            )
+            val resource = svgParser.parseFromInputStream(inputStream, resourceId)
+            resource?.let { cacheDataSource.cacheResource(it) }
+            resource
         } catch (_: Exception) {
             null
         }
-    }
-    
-    /**
-     * Parse SVG content to extract path data
-     * TODO: Implement using XMLPullParser & PathParser as per README hints
-     */
-    private fun parseSvgToPaths(@Suppress("UNUSED_PARAMETER") svgContent: String): List<Path> {
-        // Placeholder - actual implementation would use:
-        // - XMLPullParser to parse SVG XML
-        // - PathParser to convert SVG path data to Android Path objects
-        // - Handle transforms and stroke-width as needed for the comparison algorithm
-        return emptyList()
     }
 }

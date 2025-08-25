@@ -2,7 +2,8 @@ package com.example.scribbledash2.di
 
 import android.content.Context
 import com.example.scribbledash2.features.common.data.datasource.AssetSvgDataSource
-import com.example.scribbledash2.features.common.data.parser.AndroidSvgParser
+import com.example.scribbledash2.features.common.data.datasource.CacheDataSource
+import com.example.scribbledash2.features.common.domain.utils.SvgParser
 import com.example.scribbledash2.features.difficulty.domain.usecase.GetDifficultyOptionsUseCase
 import dagger.Module
 import dagger.Provides
@@ -20,24 +21,16 @@ import javax.inject.Singleton
 object AppModule {
 
     /**
-     * Provides the Android SVG parser for converting SVG content to paths
-     */
-    @Provides
-    @Singleton
-    fun provideAndroidSvgParser(): AndroidSvgParser {
-        return AndroidSvgParser()
-    }
-
-    /**
      * Provides the asset data source for loading SVG resources from assets
      */
     @Provides
     @Singleton
     fun provideAssetSvgDataSource(
         @ApplicationContext context: Context,
-        svgParser: AndroidSvgParser
+        cacheDataSource: CacheDataSource,
+        svgParser: SvgParser
     ): AssetSvgDataSource {
-        return AssetSvgDataSource(context, svgParser)
+        return AssetSvgDataSource(context, cacheDataSource, svgParser)
     }
 
     /**
@@ -49,5 +42,23 @@ object AppModule {
     @Singleton
     fun provideGetDifficultyOptionsUseCase(): GetDifficultyOptionsUseCase {
         return GetDifficultyOptionsUseCase()
+    }
+
+    /**
+     * Provides the cache data source for managing cached resources
+     */
+    @Provides
+    @Singleton
+    fun provideCacheDataSource(): CacheDataSource {
+        return CacheDataSource()
+    }
+
+    /**
+     * Provides the SVG parser for parsing SVG files
+     */
+    @Provides
+    @Singleton
+    fun provideSvgParser(): SvgParser {
+        return SvgParser()
     }
 }
