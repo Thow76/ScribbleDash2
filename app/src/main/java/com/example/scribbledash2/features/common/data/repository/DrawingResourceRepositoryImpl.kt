@@ -15,16 +15,28 @@ class DrawingResourceRepositoryImpl @Inject constructor(
     private val cacheDataSource: CacheDataSource
 ) : DrawingResourceRepository {
 
-    override suspend fun loadAllResources(): List<DrawingResource> {
+    /**
+     * Ensure resources are loaded from assets if cache is empty and then return them.
+     * Subsequent calls will return cached resources without reloading.
+     */
+    private suspend fun loadResourcesIfCacheEmpty(): List<DrawingResource> {
+        val cached = cacheDataSource.getAllCachedResources()
+        if (cached.isNotEmpty()) return cached
+
+        assetDataSource.loadSvgResources()
         return cacheDataSource.getAllCachedResources()
     }
 
+    override suspend fun loadAllResources(): List<DrawingResource> {
+        return loadResourcesIfCacheEmpty()
+    }
+
     override suspend fun getRandomResource(): DrawingResource? {
-        val resources = cacheDataSource.getAllCachedResources()
+        val resources = loadResourcesIfCacheEmpty()
         return if (resources.isNotEmpty()) resources.random() else null
     }
 
     override suspend fun getResourceById(resourceId: String): DrawingResource? {
-        return cacheDataSource.getAllCachedResources().find { it.id == resourceId }
+        return loadResourcesIfCacheEmpty().find { it.id == resourceId }
     }
 }
