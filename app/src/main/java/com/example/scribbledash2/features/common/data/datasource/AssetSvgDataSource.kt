@@ -24,7 +24,7 @@ class AssetSvgDataSource @Inject constructor(
 
         return try {
             val assetManager = context.assets
-            val svgFiles = assetManager.list("svg") ?: emptyArray()
+            val svgFiles = assetManager.list("drawings") ?: emptyArray()
             val resources = svgFiles.mapNotNull { fileName ->
                 loadSvgFile(fileName)
             }
@@ -44,7 +44,7 @@ class AssetSvgDataSource @Inject constructor(
         if (cached != null) return cached
 
         return try {
-            val inputStream = context.assets.open("svg/$fileName")
+            val inputStream = context.assets.open("drawings/$fileName")
             val resource = svgParser.parseFromInputStream(inputStream, resourceId)
             resource?.let { cacheDataSource.cacheResource(it) }
             resource
