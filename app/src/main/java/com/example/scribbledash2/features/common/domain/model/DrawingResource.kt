@@ -22,23 +22,41 @@ data class DrawingResource(
      * 2. Inset by half stroke-width (plus extra inset for user)
      * 3. Offset to (0, 0)
      * 4. Scale to canvas size (preserve aspect ratio)
+     *
+     * @param canvasSize Size of the canvas to scale to.
+     * @param strokeWidthOverride Optional stroke width to use for inset calculations. If null,
+     * the resource's [strokeWidth] is used.
+     * @param extraInset Additional inset amount to apply beyond the stroke width.
      */
     fun getNormalizedPaths(
         canvasSize: Float,
-        adjustedStrokeWidth: Float,
+        strokeWidthOverride: Float? = null,
         extraInset: Float = 0f
     ): List<Path> {
-        val normalizedPaths = mutableListOf<Path>()
+        if (paths.isEmpty()) return emptyList()
 
-        // Calculate inset amount: half stroke width plus extra inset
-        val inset = (adjustedStrokeWidth / 2f) + extraInset
+        // Use original bounds if available, otherwise recompute
+        val bounds = RectF(originalBounds)
+        if (bounds.isEmpty) {
+            val tmp = RectF()
+            paths.forEach { path ->
+                path.computeBounds(tmp, true)
+                bounds.union(tmp)
+            }
+            if (bounds.isEmpty) {
+                throw IllegalStateException("Unable to compute bounds for resource $id")
+            }
+        }
+
+        val strokeForInset = strokeWidthOverride ?: strokeWidth
+        val inset = (strokeForInset / 2f) + extraInset
 
         // Create inset bounds
         val insetBounds = RectF(
-            originalBounds.left + inset,
-            originalBounds.top + inset,
-            originalBounds.right - inset,
-            originalBounds.bottom - inset
+            bounds.left + inset,
+            bounds.top + inset,
+            bounds.right - inset,
+            bounds.bottom - inset
         )
 
         // Calculate scale factor while preserving aspect ratio
@@ -46,15 +64,12 @@ data class DrawingResource(
         val scaleY = canvasSize / insetBounds.height()
         val scale = minOf(scaleX, scaleY)
 
-        // Create transformation matrix
         val matrix = Matrix().apply {
-            // First translate to origin
             postTranslate(-insetBounds.left, -insetBounds.top)
-            // Then scale to canvas size
             postScale(scale, scale)
         }
 
-        // Apply transformation to each path
+        val normalizedPaths = mutableListOf<Path>()
         paths.forEach { originalPath ->
             val normalizedPath = Path()
             originalPath.transform(matrix, normalizedPath)

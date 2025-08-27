@@ -113,7 +113,7 @@ class DrawingResourceTest {
         val adjustedStrokeWidth = 2f
 
         // When
-        val normalizedPaths = resource.getNormalizedPaths(canvasSize, adjustedStrokeWidth, 0f)
+        val normalizedPaths = resource.getNormalizedPaths(canvasSize, adjustedStrokeWidth)
 
         // Then
         assertNotNull("Normalized paths should not be null", normalizedPaths)
@@ -128,10 +128,44 @@ class DrawingResourceTest {
         val adjustedStrokeWidth = 2f
 
         // When
-        val normalizedPaths = resource.getNormalizedPaths(canvasSize, adjustedStrokeWidth, 0f)
+        val normalizedPaths = resource.getNormalizedPaths(canvasSize, adjustedStrokeWidth)
 
         // Then
         assertTrue("Normalized paths should be empty", normalizedPaths.isEmpty())
+    }
+
+    @Test
+    fun `getNormalizedPaths defaults to resource stroke width`() {
+        // Given
+        val strokeWidth = 7f
+        val resource = createTestDrawingResource(strokeWidth = strokeWidth)
+        val canvasSize = 100f
+
+        // When
+        val defaultPaths = resource.getNormalizedPaths(canvasSize)
+        val overridePaths = resource.getNormalizedPaths(canvasSize, strokeWidth)
+
+        // Then
+        val defaultBounds = RectF().apply { defaultPaths[0].computeBounds(this, true) }
+        val overrideBounds = RectF().apply { overridePaths[0].computeBounds(this, true) }
+        assertEquals(overrideBounds.left, defaultBounds.left, 0.001f)
+        assertEquals(overrideBounds.top, defaultBounds.top, 0.001f)
+        assertEquals(overrideBounds.right, defaultBounds.right, 0.001f)
+        assertEquals(overrideBounds.bottom, defaultBounds.bottom, 0.001f)
+        assertEquals("Path count should match", overridePaths.size, defaultPaths.size)
+    }
+
+    @Test
+    fun `getNormalizedPaths recomputes bounds when original bounds empty`() {
+        // Given
+        val resource = createTestDrawingResource(originalBounds = RectF())
+        val canvasSize = 100f
+
+        // When
+        val normalizedPaths = resource.getNormalizedPaths(canvasSize)
+
+        // Then
+        assertEquals("Should return correct number of paths", resource.paths.size, normalizedPaths.size)
     }
 
     // ===== getTotalPathLength Tests =====
