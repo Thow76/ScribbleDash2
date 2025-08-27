@@ -13,7 +13,7 @@ class SvgParserTest {
     fun parsesComplexSvgWithMultipleShapes() {
         val svg = """
             <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
-                <path d="M10 10 C20 20,40 20,50 10 Q60 5,70 20"/>
+                <path d="M10 10 C20 20,40 20,50 10 Q60 5,70 20" stroke-width="4"/>
                 <circle cx="30" cy="30" r="10"/>
                 <ellipse cx="70" cy="70" rx="15" ry="10"/>
                 <line x1="0" y1="0" x2="100" y2="100"/>
@@ -51,5 +51,18 @@ class SvgParserTest {
         assertEquals(0f, lineBounds.top, 0.1f)
         assertEquals(100f, lineBounds.right, 0.1f)
         assertEquals(100f, lineBounds.bottom, 0.1f)
+
+        val expectedBounds = RectF()
+        result.paths.forEach { path ->
+            val b = RectF()
+            path.computeBounds(b, true)
+            expectedBounds.union(b)
+        }
+        assertEquals(expectedBounds.left, result.originalBounds.left, 0.1f)
+        assertEquals(expectedBounds.top, result.originalBounds.top, 0.1f)
+        assertEquals(expectedBounds.right, result.originalBounds.right, 0.1f)
+        assertEquals(expectedBounds.bottom, result.originalBounds.bottom, 0.1f)
+
+        assertEquals(4f, result.strokeWidth, 0.1f)
     }
 }

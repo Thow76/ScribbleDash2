@@ -28,6 +28,8 @@ class SvgParser {
             parser.setInput(inputStream, null)
 
             val paths = mutableListOf<Path>()
+            val aggregateBounds = RectF()
+            var strokeWidth = DEFAULT_STROKE_WIDTH
 
             var eventType = parser.eventType
             while (eventType != XmlPullParser.END_DOCUMENT) {
@@ -35,17 +37,29 @@ class SvgParser {
                     when (parser.name) {
                         "path" -> {
                             val pathData = parser.getAttributeValue(null, "d")
+                            val stroke = parser.getAttributeValue(null, "stroke-width")?.toFloatOrNull()
+                            stroke?.let { strokeWidth = it }
                             pathData?.let { data ->
-                                parsePathData(data)?.let { paths.add(it) }
+                                parsePathData(data)?.let { path ->
+                                    paths.add(path)
+                                    val bounds = RectF()
+                                    path.computeBounds(bounds, true)
+                                    aggregateBounds.union(bounds)
+                                }
                             }
                         }
                         "circle" -> {
                             val cx = parser.getAttributeValue(null, "cx")?.toFloatOrNull()
                             val cy = parser.getAttributeValue(null, "cy")?.toFloatOrNull()
                             val r = parser.getAttributeValue(null, "r")?.toFloatOrNull()
+                            val stroke = parser.getAttributeValue(null, "stroke-width")?.toFloatOrNull()
+                            stroke?.let { strokeWidth = it }
                             if (cx != null && cy != null && r != null) {
                                 val path = Path().apply { addCircle(cx, cy, r, Path.Direction.CW) }
                                 paths.add(path)
+                                val bounds = RectF()
+                                path.computeBounds(bounds, true)
+                                aggregateBounds.union(bounds)
                             }
                         }
                         "ellipse" -> {
@@ -53,10 +67,15 @@ class SvgParser {
                             val cy = parser.getAttributeValue(null, "cy")?.toFloatOrNull()
                             val rx = parser.getAttributeValue(null, "rx")?.toFloatOrNull()
                             val ry = parser.getAttributeValue(null, "ry")?.toFloatOrNull()
+                            val stroke = parser.getAttributeValue(null, "stroke-width")?.toFloatOrNull()
+                            stroke?.let { strokeWidth = it }
                             if (cx != null && cy != null && rx != null && ry != null) {
                                 val rect = RectF(cx - rx, cy - ry, cx + rx, cy + ry)
                                 val path = Path().apply { addOval(rect, Path.Direction.CW) }
                                 paths.add(path)
+                                val bounds = RectF()
+                                path.computeBounds(bounds, true)
+                                aggregateBounds.union(bounds)
                             }
                         }
                         "line" -> {
@@ -64,12 +83,17 @@ class SvgParser {
                             val y1 = parser.getAttributeValue(null, "y1")?.toFloatOrNull()
                             val x2 = parser.getAttributeValue(null, "x2")?.toFloatOrNull()
                             val y2 = parser.getAttributeValue(null, "y2")?.toFloatOrNull()
+                            val stroke = parser.getAttributeValue(null, "stroke-width")?.toFloatOrNull()
+                            stroke?.let { strokeWidth = it }
                             if (x1 != null && y1 != null && x2 != null && y2 != null) {
                                 val path = Path().apply {
                                     moveTo(x1, y1)
                                     lineTo(x2, y2)
                                 }
                                 paths.add(path)
+                                val bounds = RectF()
+                                path.computeBounds(bounds, true)
+                                aggregateBounds.union(bounds)
                             }
                         }
                     }
@@ -81,8 +105,8 @@ class SvgParser {
                 id = resourceId,
                 name = resourceId,
                 paths = paths,
-                originalBounds = RectF(),
-                strokeWidth = 2f,
+                originalBounds = aggregateBounds,
+                strokeWidth = strokeWidth,
                 category = null
             )
         } catch (_: Exception) {
@@ -99,5 +123,9 @@ class SvgParser {
         PathParser.createPathFromPathData(pathData)
     } catch (_: Exception) {
         null
+    }
+
+    companion object {
+        private const val DEFAULT_STROKE_WIDTH = 2f
     }
 }
