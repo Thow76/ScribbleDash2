@@ -1,6 +1,7 @@
 package com.example.scribbledash2.features.common.domain.model
 
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
+import com.example.scribbledash2.features.common.domain.utils.SvgParser
 import android.graphics.Path
 import android.graphics.RectF
 import org.junit.Test
@@ -205,5 +206,39 @@ class DrawingResourceTest {
 
         // Then
         assertTrue("Multiple paths should have non-negative total length", totalLength >= 0f)
+    }
+
+    @Test
+    fun `DrawingResource from SVG preserves bounds and stroke width`() {
+        // Given an SVG with a stroke width attribute
+        val svg = """
+            <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+                <path d="M0 0 L50 0 L50 50 Z" stroke-width="3" />
+                <circle cx="80" cy="80" r="10" />
+            </svg>
+        """.trimIndent()
+
+        // When
+        val parser = SvgParser()
+        val resource = parser.parseFromInputStream(svg.byteInputStream(), "test")
+
+        // Then
+        assertNotNull("Parser should return a DrawingResource", resource)
+        resource!!
+
+        val unionBounds = RectF()
+        resource.paths.forEach { path ->
+            val b = RectF()
+            path.computeBounds(b, true)
+            unionBounds.union(b)
+        }
+
+        assertEquals(unionBounds.left, resource.originalBounds.left, 0.1f)
+        assertEquals(unionBounds.top, resource.originalBounds.top, 0.1f)
+        assertEquals(unionBounds.right, resource.originalBounds.right, 0.1f)
+        assertEquals(unionBounds.bottom, resource.originalBounds.bottom, 0.1f)
+
+        // stroke-width attribute should be reflected in the DrawingResource
+        assertEquals(3f, resource.strokeWidth, 0.1f)
     }
 }
