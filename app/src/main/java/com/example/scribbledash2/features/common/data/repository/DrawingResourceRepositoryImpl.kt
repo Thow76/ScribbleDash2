@@ -5,11 +5,13 @@ import com.example.scribbledash2.features.common.data.datasource.CacheDataSource
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.common.domain.repository.DrawingResourceRepository
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Implementation of DrawingResourceRepository
  * Handles loading, caching, and managing drawing resources
  */
+@Singleton
 class DrawingResourceRepositoryImpl @Inject constructor(
     private val assetDataSource: AssetSvgDataSource,
     private val cacheDataSource: CacheDataSource
