@@ -52,17 +52,19 @@ class SvgParserTest {
         assertEquals(100f, lineBounds.right, 0.1f)
         assertEquals(100f, lineBounds.bottom, 0.1f)
 
-        val expectedBounds = RectF()
+        val unionBounds = RectF()
         result.paths.forEach { path ->
             val b = RectF()
             path.computeBounds(b, true)
-            expectedBounds.union(b)
+            unionBounds.union(b)
         }
-        assertEquals(expectedBounds.left, result.originalBounds.left, 0.1f)
-        assertEquals(expectedBounds.top, result.originalBounds.top, 0.1f)
-        assertEquals(expectedBounds.right, result.originalBounds.right, 0.1f)
-        assertEquals(expectedBounds.bottom, result.originalBounds.bottom, 0.1f)
+        // Verify that the parser computed originalBounds as the union of all path bounds
+        assertEquals(unionBounds.left, result.originalBounds.left, 0.1f)
+        assertEquals(unionBounds.top, result.originalBounds.top, 0.1f)
+        assertEquals(unionBounds.right, result.originalBounds.right, 0.1f)
+        assertEquals(unionBounds.bottom, result.originalBounds.bottom, 0.1f)
 
+        // Confirm stroke-width attribute is captured
         assertEquals(4f, result.strokeWidth, 0.1f)
     }
 }
