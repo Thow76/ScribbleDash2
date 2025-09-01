@@ -2,12 +2,15 @@ package com.example.scribbledash2.features.common.domain.usecase
 
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.common.domain.repository.DrawingResourceRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Use case for loading SVG resources with business logic
  * Handles filtering, sorting, and validation of drawing resources
  */
-class LoadSvgResourcesUseCase(
+@Singleton
+class LoadSvgResourcesUseCase @Inject constructor(
     private val repository: DrawingResourceRepository
 ) {
 
