@@ -3,6 +3,7 @@ package com.example.scribbledash2.features.common.data.datasource
 import android.content.Context
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.common.domain.utils.SvgParser
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -11,7 +12,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class AssetSvgDataSource @Inject constructor(
-    private val context: Context,
+    @ApplicationContext private val context: Context,
     private val cacheDataSource: CacheDataSource, // Inject cache
     private val svgParser: SvgParser // Directly use SvgParser
 ) {

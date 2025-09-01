@@ -1,14 +1,11 @@
 package com.example.scribbledash2.di
 
-import android.content.Context
-import com.example.scribbledash2.features.common.data.datasource.AssetSvgDataSource
 import com.example.scribbledash2.features.common.data.datasource.CacheDataSource
 import com.example.scribbledash2.features.common.domain.utils.SvgParser
 import com.example.scribbledash2.features.difficulty.domain.usecase.GetDifficultyOptionsUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -19,19 +16,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-
-    /**
-     * Provides the asset data source for loading SVG resources from assets
-     */
-    @Provides
-    @Singleton
-    fun provideAssetSvgDataSource(
-        @ApplicationContext context: Context,
-        cacheDataSource: CacheDataSource,
-        svgParser: SvgParser
-    ): AssetSvgDataSource {
-        return AssetSvgDataSource(context, cacheDataSource, svgParser)
-    }
 
     /**
      * Provides the difficulty options use case for business logic
