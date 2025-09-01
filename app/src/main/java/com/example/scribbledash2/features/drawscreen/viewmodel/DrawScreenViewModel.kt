@@ -4,12 +4,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenUiState
 import com.example.scribbledash2.features.drawscreen.state.SubmissionResult
+import com.example.scribbledash2.features.common.domain.usecase.LoadSvgResourcesUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +20,9 @@ import kotlinx.coroutines.launch
  * ViewModel for the DrawScreen that manages drawing state and operations
  */
 @HiltViewModel
-class DrawScreenViewModel @Inject constructor() : ViewModel() {
+class DrawScreenViewModel @Inject constructor(
+    private val loadSvgResourcesUseCase: LoadSvgResourcesUseCase
+) : ViewModel() {
 
     // Private mutable state flow
     private val _uiState = MutableStateFlow(DrawScreenUiState())
@@ -37,8 +40,24 @@ class DrawScreenViewModel @Inject constructor() : ViewModel() {
      */
     fun initialize(difficulty: String) {
         _uiState.value = _uiState.value.copy(
-            difficulty = difficulty
+            difficulty = difficulty,
+            isLoading = true
         )
+
+        viewModelScope.launch {
+            try {
+                val resource = loadSvgResourcesUseCase.getRandomResource()
+                _uiState.value = _uiState.value.copy(
+                    targetResource = resource,
+                    isLoading = false
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = "Failed to load drawing resources: ${e.message}"
+                )
+            }
+        }
     }
 
     /**

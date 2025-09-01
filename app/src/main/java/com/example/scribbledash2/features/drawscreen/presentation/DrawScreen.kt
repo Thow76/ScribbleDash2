@@ -10,16 +10,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.scribbledash2.features.common.domain.model.DrawingResource
+import com.example.scribbledash2.features.common.domain.repository.DrawingResourceRepository
+import com.example.scribbledash2.features.common.domain.usecase.LoadSvgResourcesUseCase
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenBottomBar
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenContent
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenTopBar
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewModel
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
-import dagger.hilt.android.lifecycle.HiltViewModel
 
 /**
  * DrawScreen composable that provides the drawing interface for users
@@ -95,10 +96,18 @@ fun DrawScreen(
 @Preview(showBackground = true)
 @Composable
 fun DrawScreenPreview() {
+    val fakeRepository = object : DrawingResourceRepository {
+        override suspend fun loadAllResources(): List<DrawingResource> = emptyList()
+        override suspend fun getRandomResource(): DrawingResource? = null
+        override suspend fun getResourceById(resourceId: String): DrawingResource? = null
+    }
+    val viewModel = DrawScreenViewModel(LoadSvgResourcesUseCase(fakeRepository))
+
     ScribbleDash2Theme {
         DrawScreen(
             difficulty = "beginner",
-            navController = rememberNavController()
+            navController = rememberNavController(),
+            viewModel = viewModel
         )
     }
 }
