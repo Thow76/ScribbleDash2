@@ -1,6 +1,7 @@
 package com.example.scribbledash2.features.drawscreen.state
 
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
+import com.example.scribbledash2.features.common.domain.model.DrawingResource
 
 /**
  * Represents the UI state for the DrawScreen
@@ -11,6 +12,7 @@ data class DrawScreenUiState(
     val currentStroke: DrawingStroke? = null,
     val undoStack: List<DrawingStroke> = emptyList(),
     val redoStack: List<DrawingStroke> = emptyList(),
+    val targetResource: DrawingResource? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
     val isSubmitting: Boolean = false,
