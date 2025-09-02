@@ -91,7 +91,7 @@ class DifficultyOptionsRowTest {
                 DifficultyOption.MASTER
             )
         )
-        val onDifficultySelected = mock(Function1::class.java) as (DifficultyOptionUi) -> Unit
+        val onDifficultySelected = mock(Function1::class.java) as (DifficultyOption) -> Unit
 
         // When: Setting up the content
         composeTestRule.setContent {
@@ -106,8 +106,7 @@ class DifficultyOptionsRowTest {
             .performClick()
 
         // Then: The callback should be invoked with the correct difficulty option
-        val expectedOption = options.find { it.id == "challenging" }
-        verify(onDifficultySelected).invoke(expectedOption!!)
+        verify(onDifficultySelected).invoke(DifficultyOption.CHALLENGING)
     }
 
     @Test

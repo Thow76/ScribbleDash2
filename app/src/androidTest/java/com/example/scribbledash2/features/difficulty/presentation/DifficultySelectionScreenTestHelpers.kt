@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import com.example.scribbledash2.R
 import com.example.scribbledash2.features.difficulty.components.DifficultyContent
-import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 import kotlinx.coroutines.flow.StateFlow
@@ -82,9 +81,9 @@ fun DifficultySelectionScreenWithFakes(
         ) {
             DifficultyContent(
                 uiState = state,
-                onDifficultySelected = { difficultyOptionUi ->
-                    // Convert UI model back to domain ID for callback
-                    onDifficultySelected(difficultyOptionUi.id)
+                onDifficultySelected = { option ->
+                    // Convert domain model to ID for callback
+                    onDifficultySelected(option.id)
                 },
                 onRetry = {
                     // Handle retry by triggering the retry event

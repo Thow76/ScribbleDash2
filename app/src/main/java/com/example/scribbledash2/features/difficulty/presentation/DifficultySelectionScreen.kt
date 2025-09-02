@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.scribbledash2.R
 import com.example.scribbledash2.features.difficulty.components.DifficultyContent
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.viewmodel.DifficultySelectionViewModel
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
@@ -84,13 +85,11 @@ fun DifficultySelectionScreen(
         ) {
             DifficultyContent(
                 uiState = uiState,
-                onDifficultySelected = { difficultyUi ->
-                    viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(difficultyUi.domainOption))
-                    onDifficultySelected(difficultyUi.id)
+                onDifficultySelected = { option: DifficultyOption ->
+                    viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(option))
+                    onDifficultySelected(option.id)
                 },
-                onRetry = {
-                    viewModel.onEvent(DifficultySelectionEvent.Retry)
-                }
+                onRetry = { viewModel.onEvent(DifficultySelectionEvent.Retry) }
             )
         }
     }
