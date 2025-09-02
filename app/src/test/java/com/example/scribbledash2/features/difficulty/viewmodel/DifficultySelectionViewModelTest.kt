@@ -116,7 +116,7 @@ class DifficultySelectionViewModelTest {
         viewModel = DifficultySelectionViewModel(mockGetDifficultyOptionsUseCase)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        val selectedDifficulty = DifficultyOption.CHALLENGING
+        val selectedDifficulty = "challenging"
         val initialState = viewModel.uiState.first()
 
         // When
@@ -159,9 +159,9 @@ class DifficultySelectionViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         // When - Send multiple events in sequence
-        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(DifficultyOption.BEGINNER))
+        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected("beginner"))
         viewModel.onEvent(DifficultySelectionEvent.Retry)
-        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(DifficultyOption.MASTER))
+        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected("master"))
         testDispatcher.scheduler.advanceUntilIdle()
 
         // Then
@@ -336,7 +336,7 @@ class DifficultySelectionViewModelTest {
 
         // When - Fire events rapidly
         repeat(5) {
-            viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(DifficultyOption.BEGINNER))
+            viewModel.onEvent(DifficultySelectionEvent.DifficultySelected("beginner"))
             viewModel.onEvent(DifficultySelectionEvent.Retry)
         }
         testDispatcher.scheduler.advanceUntilIdle()
@@ -359,7 +359,7 @@ class DifficultySelectionViewModelTest {
         val initialState = viewModel.uiState.first()
 
         // When - Perform various operations
-        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected(DifficultyOption.CHALLENGING))
+        viewModel.onEvent(DifficultySelectionEvent.DifficultySelected("challenging"))
         testDispatcher.scheduler.advanceUntilIdle()
 
         viewModel.onEvent(DifficultySelectionEvent.Retry)
