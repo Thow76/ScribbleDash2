@@ -404,8 +404,8 @@ private fun TestDifficultySelectionScreen(
         ) {
             DifficultyContent(
                 uiState = uiState,
-                onDifficultySelected = { difficultyUi ->
-                    onDifficultySelected(difficultyUi.domainOption.id)
+                onDifficultySelected = { option ->
+                    onDifficultySelected(option.id)
                 },
                 onRetry = onRetry
             )
