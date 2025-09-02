@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.scribbledash2.R
 import com.example.scribbledash2.features.difficulty.components.DifficultyContent
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
@@ -41,7 +41,7 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 fun DifficultySelectionScreen(
     onDifficultySelected: (String) -> Unit,
     onCloseClicked: () -> Unit,
-    viewModel: DifficultySelectionViewModel = hiltViewModel()
+    viewModel: DifficultySelectionViewModel = viewModel()
 ) {
     // Collect the UI state from the ViewModel
     val uiState by viewModel.uiState.collectAsState()

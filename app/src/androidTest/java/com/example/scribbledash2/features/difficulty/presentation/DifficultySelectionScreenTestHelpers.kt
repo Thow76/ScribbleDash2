@@ -51,7 +51,7 @@ fun DifficultySelectionScreenWithFakes(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(R.string.choose_difficulty),
+                        text = stringResource(R.string.difficulty_selection_title),
                         modifier = Modifier.semantics {
                             contentDescription = "Difficulty Selection Screen"
                         }
