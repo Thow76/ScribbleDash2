@@ -14,7 +14,6 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 
 /**
@@ -23,7 +22,7 @@ import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 @Composable
 fun DifficultyOptionsRow(
     difficultyOptions: List<DifficultyOptionUi>,
-    onDifficultySelected: (DifficultyOption) -> Unit
+    onDifficultySelected: (DifficultyOptionUi) -> Unit
 ) {
     // Calculate the number of difficulty options for semantic collection info
     val optionsCount = difficultyOptions.size
@@ -56,10 +55,10 @@ fun DifficultyOptionsRow(
                     .padding(vertical = 16.dp)
             )
         } else {
-            difficultyOptions.forEachIndexed { index, difficulty ->
+            difficultyOptions.forEach { difficulty ->
                 DifficultyOptionCard(
-                    difficultyOption = difficulty.domainOption,
-                    onDifficultySelected = { onDifficultySelected(difficulty.domainOption) }
+                    difficultyOption = difficulty,
+                    onDifficultySelected = { onDifficultySelected(difficulty) }
                 )
             }
         }

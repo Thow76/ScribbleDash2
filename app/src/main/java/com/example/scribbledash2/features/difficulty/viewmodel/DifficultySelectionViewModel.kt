@@ -5,6 +5,7 @@ import com.example.scribbledash2.features.difficulty.domain.usecase.GetDifficult
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
 import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,14 +32,24 @@ class DifficultySelectionViewModel @Inject constructor(
         loadDifficultyOptions()
     }
 
+    // Keep track of last selected difficulty option for potential future use
+    private var lastSelectedDifficulty: DifficultyOption? = null
+
     /**
      * Handles UI events from the DifficultySelectionScreen
      */
     fun onEvent(event: DifficultySelectionEvent) {
         when (event) {
-            is DifficultySelectionEvent.DifficultySelected -> {
-                // Could handle any state updates needed when difficulty is selected
-                // For now, navigation is handled by the UI layer
+            is DifficultySelectionEvent.DifficultySelected<*> -> {
+                // Accept either a DifficultyOptionUi or a String ID and convert it
+                val difficulty: DifficultyOption = when (val payload = event.difficulty) {
+                    is DifficultyOptionUi -> payload.domainOption
+                    is String -> getDifficultyOptionsUseCase.getDifficultyById(payload)
+                        ?: getDifficultyOptionsUseCase.getDefaultOption()
+                    else -> getDifficultyOptionsUseCase.getDefaultOption()
+                }
+                lastSelectedDifficulty = difficulty
+                // Additional handling could be added here if needed
             }
             is DifficultySelectionEvent.Retry -> {
                 // When retry is requested, reload difficulty options

@@ -26,18 +26,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
+import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 
 /**
  * Card component for displaying a difficulty option
  */
 @Composable
 fun DifficultyOptionCard(
-    difficultyOption: DifficultyOption,
+    difficultyOption: DifficultyOptionUi,
     onDifficultySelected: () -> Unit
 ) {
     // Define a complete content description for the whole card component
-    val displayName = difficultyOption.getDisplayName()
+    val displayName = difficultyOption.displayName
     val cardDescription = "Select ${displayName} difficulty level"
 
     Column(
