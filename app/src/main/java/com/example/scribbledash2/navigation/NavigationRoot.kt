@@ -21,12 +21,11 @@ sealed class Screen(val route: String) {
 
     // Helper method for creating parameterized routes
     fun createRoute(vararg params: String): String {
-        return buildString {
-            append(route)
-            params.forEach { param ->
-                route.replace("{$param}", param)
-            }
+        var updatedRoute = route
+        params.forEach { param ->
+            updatedRoute = updatedRoute.replaceFirst("\\{[^}]+\\}".toRegex(), param)
         }
+        return updatedRoute
     }
 }
 
