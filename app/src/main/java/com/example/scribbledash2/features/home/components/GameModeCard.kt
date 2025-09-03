@@ -19,13 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.scribbledash2.R
 import com.example.scribbledash2.features.home.state.GameMode
 
 /**
@@ -41,7 +39,7 @@ fun GameModeCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .clickable(
-                onClickLabel = stringResource(R.string.game_mode_one_round_wonder_name),
+                onClickLabel = gameMode.name,
                 role = Role.Button
             ) { onGameModeSelected() },
         shape = RoundedCornerShape(12.dp),
@@ -59,12 +57,12 @@ fun GameModeCard(
         ) {
             Column {
                 Text(
-                    text = stringResource(R.string.game_mode_one_round_wonder_name),
+                    text = gameMode.name,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = stringResource(R.string.game_mode_one_round_wonder_description),
+                    text = gameMode.description,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
