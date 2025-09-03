@@ -70,7 +70,12 @@ class SvgParser {
                             val stroke = parser.getAttributeValue(null, "stroke-width")?.toFloatOrNull()
                             stroke?.let { strokeWidth = it }
                             if (cx != null && cy != null && rx != null && ry != null) {
-                                val rect = RectF(cx - rx, cy - ry, cx + rx, cy + ry)
+                                // Correctly calculate ellipse bounds
+                                val left = cx - rx
+                                val top = cy - ry
+                                val right = cx + rx
+                                val bottom = cy + ry
+                                val rect = RectF(left, top, right, bottom)
                                 val path = Path().apply { addOval(rect, Path.Direction.CW) }
                                 paths.add(path)
                                 val bounds = RectF()

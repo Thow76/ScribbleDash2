@@ -37,9 +37,11 @@ class GetDifficultyOptionsUseCase @Inject constructor() {
     /**
      * Get difficulty option by ID
      * @param difficultyId The ID to search for
-     * @return The difficulty option if found, null otherwise
+     * @return The difficulty option if found; otherwise the default option
      */
-    fun getDifficultyById(difficultyId: String): DifficultyOption? {
-        return DifficultyOption.getAllOptions().find { it.id == difficultyId }
+    fun getDifficultyById(difficultyId: String): DifficultyOption {
+        val trimmed = difficultyId.trim()
+        if (trimmed.isEmpty()) return getDefaultOption()
+        return DifficultyOption.findById(trimmed) ?: getDefaultOption()
     }
 }
