@@ -1,7 +1,6 @@
 package com.example.scribbledash2.features.drawscreen.viewmodel
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
@@ -9,6 +8,8 @@ import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenUiState
 import com.example.scribbledash2.features.drawscreen.state.SubmissionResult
 import com.example.scribbledash2.features.common.domain.usecase.LoadSvgResourcesUseCase
+import com.example.scribbledash2.features.drawscreen.domain.DrawingComparer
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +22,8 @@ import kotlinx.coroutines.launch
  */
 @HiltViewModel
 class DrawScreenViewModel @Inject constructor(
-    private val loadSvgResourcesUseCase: LoadSvgResourcesUseCase
+    private val loadSvgResourcesUseCase: LoadSvgResourcesUseCase,
+    private val drawingComparer: DrawingComparer
 ) : ViewModel() {
 
     // Private mutable state flow
@@ -33,6 +35,7 @@ class DrawScreenViewModel @Inject constructor(
     companion object {
         private const val MAX_UNDO_STROKES = 5
         private const val MAX_REDO_STROKES = 5
+        private const val DEFAULT_CANVAS_SIZE = 100f
     }
 
     /**
@@ -174,13 +177,19 @@ class DrawScreenViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                // TODO: Implement actual drawing comparison logic
-                // For now, simulate submission with mock result
-                val accuracy = calculateMockAccuracy(currentState.strokes)
+                val resource = currentState.targetResource ?: return@launch
+                val difficultyOption = DifficultyOption.findById(currentState.difficulty)
+                    ?: DifficultyOption.BEGINNER
+                val comparison = drawingComparer.compare(
+                    currentState.strokes,
+                    resource,
+                    difficultyOption,
+                    DEFAULT_CANVAS_SIZE
+                )
                 val result = SubmissionResult(
-                    accuracy = accuracy,
-                    isSuccess = accuracy >= 0.7f,
-                    message = if (accuracy >= 0.7f) "Great job!" else "Try again!"
+                    accuracy = comparison.score / 100f,
+                    isSuccess = comparison.score >= 70,
+                    message = comparison.rating
                 )
 
                 _uiState.value = _uiState.value.copy(
@@ -193,17 +202,6 @@ class DrawScreenViewModel @Inject constructor(
                     error = "Failed to submit drawing: ${e.message}"
                 )
             }
-        }
-    }
-
-    private fun calculateMockAccuracy(strokes: List<DrawingStroke>): Float {
-        // Mock calculation based on stroke count and complexity
-        // TODO: Replace with actual drawing comparison algorithm
-        return when {
-            strokes.isEmpty() -> 0f
-            strokes.size <= 3 -> 0.9f
-            strokes.size <= 6 -> 0.8f
-            else -> 0.7f
         }
     }
 
