@@ -2,23 +2,16 @@ package com.example.scribbledash2.features.difficulty.components
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.assert
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.difficulty.state.DifficultyOptionUi
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito.mock
-import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
-import org.mockito.Mockito.verifyNoInteractions
 
 /**
  * UI tests for [DifficultyOptionsRow] component
@@ -91,7 +84,7 @@ class DifficultyOptionsRowTest {
                 DifficultyOption.MASTER
             )
         )
-        val onDifficultySelected = mock(Function1::class.java) as (DifficultyOptionUi) -> Unit
+        val onDifficultySelected = mock(Function1::class.java) as (DifficultyOption) -> Unit
 
         // When: Setting up the content
         composeTestRule.setContent {
@@ -106,8 +99,7 @@ class DifficultyOptionsRowTest {
             .performClick()
 
         // Then: The callback should be invoked with the correct difficulty option
-        val expectedOption = options.find { it.id == "challenging" }
-        verify(onDifficultySelected).invoke(expectedOption!!)
+        verify(onDifficultySelected).invoke(DifficultyOption.CHALLENGING)
     }
 
     @Test

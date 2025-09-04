@@ -16,11 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTag
-import com.example.scribbledash2.R
 import com.example.scribbledash2.features.difficulty.components.DifficultyContent
 import com.example.scribbledash2.features.difficulty.state.DifficultySelectionEvent
 import com.example.scribbledash2.features.difficulty.state.DifficultyUiState
@@ -51,7 +48,7 @@ fun DifficultySelectionScreenWithFakes(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(R.string.difficulty_selection_title),
+                        text = "Select Difficulty",
                         modifier = Modifier.semantics {
                             contentDescription = "Difficulty Selection Screen"
                         }
