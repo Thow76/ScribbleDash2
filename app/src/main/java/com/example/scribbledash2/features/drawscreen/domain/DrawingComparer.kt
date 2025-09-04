@@ -1,0 +1,35 @@
+package com.example.scribbledash2.features.drawscreen.domain
+
+import com.example.scribbledash2.features.common.domain.model.DrawingResource
+import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
+import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
+
+/**
+ * Compares a user's drawing against a reference [DrawingResource].
+ *
+ * Responsibilities include:
+ * - Normalizing user strokes and resource paths to a common coordinate space
+ * - Rendering both sets of paths to pixel maps for evaluation
+ * - Scoring the similarity while taking [DifficultyOption] into account
+ */
+class DrawingComparer {
+
+    /**
+     * Compare user-drawn strokes with a target resource.
+     *
+     * @param userStrokes strokes produced by the user on the canvas
+     * @param resource drawing resource loaded from assets
+     * @param difficulty active difficulty which adjusts scoring rules
+     * @param canvasSize size of the drawing canvas used for normalization
+     * @return [ComparisonResult] describing how closely the user's drawing matches the resource
+     */
+    fun compare(
+        userStrokes: List<DrawingStroke>,
+        resource: DrawingResource,
+        difficulty: DifficultyOption,
+        canvasSize: Float
+    ): ComparisonResult {
+        // TODO: Implement drawing comparison algorithm
+        return ComparisonResult(0, "")
+    }
+}
