@@ -3,6 +3,7 @@ package com.example.scribbledash2.di
 import com.example.scribbledash2.features.common.data.datasource.CacheDataSource
 import com.example.scribbledash2.features.common.domain.utils.SvgParser
 import com.example.scribbledash2.features.difficulty.domain.usecase.GetDifficultyOptionsUseCase
+import com.example.scribbledash2.features.drawscreen.domain.DrawingComparer
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -44,5 +45,14 @@ object AppModule {
     @Singleton
     fun provideSvgParser(): SvgParser {
         return SvgParser()
+    }
+
+    /**
+     * Provides the drawing comparer used to evaluate user drawings
+     */
+    @Provides
+    @Singleton
+    fun provideDrawingComparer(): DrawingComparer {
+        return DrawingComparer()
     }
 }

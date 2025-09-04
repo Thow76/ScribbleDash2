@@ -3,6 +3,8 @@ package com.example.scribbledash2.features.drawscreen.domain
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Compares a user's drawing against a reference [DrawingResource].
@@ -12,7 +14,8 @@ import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
  * - Rendering both sets of paths to pixel maps for evaluation
  * - Scoring the similarity while taking [DifficultyOption] into account
  */
-class DrawingComparer {
+@Singleton
+class DrawingComparer @Inject constructor() {
 
     /**
      * Compare user-drawn strokes with a target resource.
