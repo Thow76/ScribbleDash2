@@ -1,10 +1,14 @@
 package com.example.scribbledash2.features.drawscreen.domain
 
+import android.graphics.Path
+import androidx.compose.ui.geometry.Size
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import javax.inject.Inject
 import javax.inject.Singleton
+
+typealias Difficulty = DifficultyOption
 
 /**
  * Compares a user's drawing against a reference [DrawingResource].
@@ -34,5 +38,15 @@ class DrawingComparer @Inject constructor() {
     ): ComparisonResult {
         // TODO: Implement drawing comparison algorithm
         return ComparisonResult(0, "")
+    }
+
+    private fun normalizePaths(
+        userStrokes: List<Path>,
+        resource: DrawingResource,
+        difficulty: Difficulty,
+        canvasSize: Size
+    ): Pair<List<Path>, List<Path>> {
+        // TODO: Normalize user paths and resource paths for comparison
+        return emptyList<Path>() to emptyList<Path>()
     }
 }
