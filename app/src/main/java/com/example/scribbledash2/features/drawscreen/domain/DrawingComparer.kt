@@ -1,7 +1,11 @@
 package com.example.scribbledash2.features.drawscreen.domain
 
+import android.graphics.Matrix
 import android.graphics.Path
+import android.graphics.RectF
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.asComposePath
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
@@ -41,18 +45,71 @@ class DrawingComparer @Inject constructor() {
     }
 
     private fun normalizePaths(
-        userStrokes: List<Path>,
+        userStrokes: List<DrawingStroke>,
         resource: DrawingResource,
         difficulty: Difficulty,
         canvasSize: Size
-    ): Pair<List<Path>, List<Path>> {
-        // TODO: Normalize user paths and resource paths for comparison
+    ): Pair<List<DrawingStroke>, List<Path>> {
+        if (userStrokes.isEmpty()) {
+            val refs = resource.getNormalizedPaths(minOf(canvasSize.width, canvasSize.height))
+            return emptyList<DrawingStroke>() to refs
+        }
 
-        // Retrieve normalized reference paths aligned to the canvas
+        // Convert to Android paths and compute combined bounds
+        val tmpBounds = RectF()
+        val userBounds = RectF()
+        val androidPaths = mutableListOf<Path>()
+        userStrokes.forEach { stroke ->
+            val aPath = stroke.path.asAndroidPath()
+            aPath.computeBounds(tmpBounds, true)
+            userBounds.union(tmpBounds)
+            androidPaths.add(aPath)
+        }
+
+        // Determine difficulty factor
+        val difficultyFactor = when (difficulty) {
+            Difficulty.BEGINNER -> 1f
+            Difficulty.CHALLENGING -> 0.75f
+            Difficulty.MASTER -> 0.5f
+            else -> 1f
+        }
+
+        // Calculate inset using maximum stroke width
+        val maxStrokeWidth = userStrokes.maxOf { it.strokeWidth } * difficultyFactor
+        val inset = maxStrokeWidth / 2f
+
+        val insetBounds = RectF(
+            userBounds.left + inset,
+            userBounds.top + inset,
+            userBounds.right - inset,
+            userBounds.bottom - inset
+        )
+
+        // Preserve aspect ratio while scaling to canvas size
+        val scaleX = canvasSize.width / insetBounds.width()
+        val scaleY = canvasSize.height / insetBounds.height()
+        val scale = minOf(scaleX, scaleY)
+
+        val matrix = Matrix().apply {
+            postTranslate(-insetBounds.left, -insetBounds.top)
+            postScale(scale, scale)
+        }
+
+        // Apply transformations and adjust stroke widths
+        val normalizedUserStrokes = userStrokes.mapIndexed { index, stroke ->
+            val transformed = Path()
+            androidPaths[index].transform(matrix, transformed)
+            stroke.copy(
+                path = transformed.asComposePath(),
+                strokeWidth = stroke.strokeWidth * scale * difficultyFactor
+            )
+        }
+
+        // Normalize reference paths using same canvas constraints
         val referencePaths = resource.getNormalizedPaths(
             minOf(canvasSize.width, canvasSize.height)
         )
 
-        return emptyList<Path>() to referencePaths
+        return normalizedUserStrokes to referencePaths
     }
 }
