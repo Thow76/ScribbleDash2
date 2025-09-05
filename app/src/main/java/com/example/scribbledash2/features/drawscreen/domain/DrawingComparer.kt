@@ -1,5 +1,6 @@
 package com.example.scribbledash2.features.drawscreen.domain
 
+import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.graphics.Path
 import android.graphics.RectF
@@ -107,5 +108,14 @@ class DrawingComparer @Inject constructor() {
         )
 
         return normalizedUserPaths to referencePaths
+    }
+
+    private fun renderToBitmap(
+        paths: List<Path>,
+        canvasSize: Size,
+        strokeWidth: Float
+    ): Bitmap {
+        // TODO: Implement path rendering to bitmap
+        return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     }
 }
