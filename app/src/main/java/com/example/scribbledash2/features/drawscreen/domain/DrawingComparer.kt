@@ -1,8 +1,12 @@
 package com.example.scribbledash2.features.drawscreen.domain
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
 import android.graphics.RectF
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asAndroidPath
@@ -115,7 +119,26 @@ class DrawingComparer @Inject constructor() {
         canvasSize: Size,
         strokeWidth: Float
     ): Bitmap {
-        // TODO: Implement path rendering to bitmap
-        return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(
+            canvasSize.width.toInt(),
+            canvasSize.height.toInt(),
+            Bitmap.Config.ARGB_8888
+        )
+
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+
+        val paint = Paint().apply {
+            isAntiAlias = true
+            style = Paint.Style.STROKE
+            color = Color.BLACK
+            this.strokeWidth = strokeWidth
+        }
+
+        paths.forEach { path ->
+            canvas.drawPath(path, paint)
+        }
+
+        return bitmap
     }
 }
