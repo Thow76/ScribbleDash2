@@ -135,7 +135,7 @@ class DrawingComparer @Inject constructor() {
             this.strokeWidth = strokeWidth
         }
 
-        paths.forEach { path ->
+        for (path in paths) {
             canvas.drawPath(path, paint)
         }
 
