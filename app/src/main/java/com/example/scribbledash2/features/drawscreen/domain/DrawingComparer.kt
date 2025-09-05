@@ -47,6 +47,12 @@ class DrawingComparer @Inject constructor() {
         canvasSize: Size
     ): Pair<List<Path>, List<Path>> {
         // TODO: Normalize user paths and resource paths for comparison
-        return emptyList<Path>() to emptyList<Path>()
+
+        // Retrieve normalized reference paths aligned to the canvas
+        val referencePaths = resource.getNormalizedPaths(
+            minOf(canvasSize.width, canvasSize.height)
+        )
+
+        return emptyList<Path>() to referencePaths
     }
 }
