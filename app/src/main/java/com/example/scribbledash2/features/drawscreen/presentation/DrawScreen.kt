@@ -93,21 +93,21 @@ fun DrawScreen(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun DrawScreenPreview() {
-    val fakeRepository = object : DrawingResourceRepository {
-        override suspend fun loadAllResources(): List<DrawingResource> = emptyList()
-        override suspend fun getRandomResource(): DrawingResource? = null
-        override suspend fun getResourceById(resourceId: String): DrawingResource? = null
-    }
-    val viewModel = DrawScreenViewModel(LoadSvgResourcesUseCase(fakeRepository))
-
-    ScribbleDash2Theme {
-        DrawScreen(
-            difficulty = "beginner",
-            navController = rememberNavController(),
-            viewModel = viewModel
-        )
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun DrawScreenPreview() {
+//    val fakeRepository = object : DrawingResourceRepository {
+//        override suspend fun loadAllResources(): List<DrawingResource> = emptyList()
+//        override suspend fun getRandomResource(): DrawingResource? = null
+//        override suspend fun getResourceById(resourceId: String): DrawingResource? = null
+//    }
+//    val viewModel = DrawScreenViewModel(LoadSvgResourcesUseCase(fakeRepository))
+//
+//    ScribbleDash2Theme {
+//        DrawScreen(
+//            difficulty = "beginner",
+//            navController = rememberNavController(),
+//            viewModel = viewModel
+//        )
+//    }
+//}
