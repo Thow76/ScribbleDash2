@@ -16,7 +16,6 @@ import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOpti
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.roundToInt
 
 typealias Difficulty = DifficultyOption
 
@@ -72,7 +71,8 @@ class DrawingComparer @Inject constructor() {
             else -> "Woohoo!"
         }
 
-        return ComparisonResult(finalScore.roundToInt(), rating)
+        val result = ComparisonResult(finalScore.toInt(), rating)
+        return result
     }
 
     private fun normalizePaths(
