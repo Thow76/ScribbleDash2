@@ -158,8 +158,29 @@ class DrawingComparer @Inject constructor() {
     }
 
     private fun calculateCoverage(userBitmap: Bitmap, referenceBitmap: Bitmap): Float {
-        // TODO: Implement coverage calculation
-        return 0f
+        val width = userBitmap.width
+        val height = userBitmap.height
+
+        val userPixels = IntArray(width * height)
+        val referencePixels = IntArray(width * height)
+
+        userBitmap.getPixels(userPixels, 0, width, 0, 0, width, height)
+        referenceBitmap.getPixels(referencePixels, 0, width, 0, 0, width, height)
+
+        var visible = 0
+        var matched = 0
+
+        for (i in userPixels.indices) {
+            if (Color.alpha(userPixels[i]) != 0) {
+                visible++
+                if (Color.alpha(referencePixels[i]) != 0) {
+                    matched++
+                }
+            }
+        }
+
+        if (visible == 0) return 0f
+        return (matched / visible.toFloat()) * 100f
     }
 
     private fun calculateLengthPenalty(userPaths: List<Path>, referencePaths: List<Path>): Float {
