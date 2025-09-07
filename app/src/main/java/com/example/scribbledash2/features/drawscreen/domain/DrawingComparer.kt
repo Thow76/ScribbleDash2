@@ -16,6 +16,7 @@ import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOpti
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.roundToInt
 
 typealias Difficulty = DifficultyOption
 
@@ -61,8 +62,9 @@ class DrawingComparer @Inject constructor() {
         val penalty = calculateLengthPenalty(normalizedUserPaths, normalizedReferencePaths)
         // Both coverage and penalty are expressed as percentages in the 0–100 range.
         val rawScore = coverage - penalty
+        val finalScore = rawScore.coerceIn(0f, 100f)
 
-        return ComparisonResult(rawScore.toInt(), "")
+        return ComparisonResult(finalScore.roundToInt(), "")
     }
 
     private fun normalizePaths(
