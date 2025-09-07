@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.PorterDuff
 import android.graphics.RectF
 import androidx.compose.ui.geometry.Size
@@ -184,7 +185,19 @@ class DrawingComparer @Inject constructor() {
     }
 
     private fun calculateLengthPenalty(userPaths: List<Path>, referencePaths: List<Path>): Float {
-        // TODO: Implement length penalty calculation
-        return 0f
+        var userLength = 0f
+        for (path in userPaths) {
+            userLength += PathMeasure(path, false).length
+        }
+
+        var referenceLength = 0f
+        for (path in referencePaths) {
+            referenceLength += PathMeasure(path, false).length
+        }
+
+        if (referenceLength == 0f) return 0f
+
+        val ratio = userLength / referenceLength
+        return if (ratio < 0.7f) 100f - (ratio * 100f) else 0f
     }
 }
