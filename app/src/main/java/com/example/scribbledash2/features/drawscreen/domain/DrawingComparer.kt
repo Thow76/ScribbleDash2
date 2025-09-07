@@ -156,4 +156,14 @@ class DrawingComparer @Inject constructor() {
 
         return bitmap
     }
+
+    private fun calculateCoverage(userBitmap: Bitmap, referenceBitmap: Bitmap): Float {
+        // TODO: Implement coverage calculation
+        return 0f
+    }
+
+    private fun calculateLengthPenalty(userPaths: List<Path>, referencePaths: List<Path>): Float {
+        // TODO: Implement length penalty calculation
+        return 0f
+    }
 }
