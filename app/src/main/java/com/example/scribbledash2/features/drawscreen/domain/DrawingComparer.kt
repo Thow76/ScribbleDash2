@@ -64,7 +64,15 @@ class DrawingComparer @Inject constructor() {
         val rawScore = coverage - penalty
         val finalScore = rawScore.coerceIn(0f, 100f)
 
-        return ComparisonResult(finalScore.roundToInt(), "")
+        val rating = when (finalScore) {
+            in 0f..<20f -> "Oops"
+            in 20f..<40f -> "Meh"
+            in 40f..<60f -> "Good"
+            in 60f..<80f -> "Great"
+            else -> "Woohoo!"
+        }
+
+        return ComparisonResult(finalScore.roundToInt(), rating)
     }
 
     private fun normalizePaths(
