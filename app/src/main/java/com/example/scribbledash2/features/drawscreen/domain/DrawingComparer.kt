@@ -54,14 +54,15 @@ class DrawingComparer @Inject constructor() {
         ) = normalizePaths(userStrokes, resource, difficulty, canvas)
 
         // Render normalized paths to bitmaps for later calculations
-        @Suppress("UNUSED_VARIABLE")
         val userBitmap = renderToBitmap(normalizedUserPaths, canvas, strokeWidth)
-        @Suppress("UNUSED_VARIABLE")
         val referenceBitmap = renderToBitmap(normalizedReferencePaths, canvas, strokeWidth)
 
-        // TODO: Compute coverage and penalty using the bitmaps above
+        val coverage = calculateCoverage(userBitmap, referenceBitmap)
+        val penalty = calculateLengthPenalty(normalizedUserPaths, normalizedReferencePaths)
+        // Both coverage and penalty are expressed as percentages in the 0–100 range.
+        val rawScore = coverage - penalty
 
-        return ComparisonResult(0, "")
+        return ComparisonResult(rawScore.toInt(), "")
     }
 
     private fun normalizePaths(
