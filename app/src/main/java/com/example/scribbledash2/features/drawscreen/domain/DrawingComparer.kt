@@ -198,6 +198,7 @@ class DrawingComparer @Inject constructor() {
         if (referenceLength == 0f) return 0f
 
         val ratio = userLength / referenceLength
-        return if (ratio < 0.7f) 100f - (ratio * 100f) else 0f
+        val penalty = if (ratio < 0.7f) 100f - (ratio * 100f) else 0f
+        return penalty
     }
 }
