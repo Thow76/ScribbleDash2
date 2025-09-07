@@ -44,7 +44,22 @@ class DrawingComparer @Inject constructor() {
         difficulty: DifficultyOption,
         canvasSize: Float
     ): ComparisonResult {
-        // TODO: Implement drawing comparison algorithm
+        // Normalize both the user and reference paths to a common space
+        val canvas = Size(canvasSize, canvasSize)
+        val (
+            normalizedUserPaths,
+            normalizedReferencePaths,
+            strokeWidth
+        ) = normalizePaths(userStrokes, resource, difficulty, canvas)
+
+        // Render normalized paths to bitmaps for later calculations
+        @Suppress("UNUSED_VARIABLE")
+        val userBitmap = renderToBitmap(normalizedUserPaths, canvas, strokeWidth)
+        @Suppress("UNUSED_VARIABLE")
+        val referenceBitmap = renderToBitmap(normalizedReferencePaths, canvas, strokeWidth)
+
+        // TODO: Compute coverage and penalty using the bitmaps above
+
         return ComparisonResult(0, "")
     }
 
@@ -53,11 +68,11 @@ class DrawingComparer @Inject constructor() {
         resource: DrawingResource,
         difficulty: Difficulty,
         canvasSize: Size
-    ): Pair<List<Path>, List<Path>> {
+    ): Triple<List<Path>, List<Path>, Float> {
         val canvasDim = minOf(canvasSize.width, canvasSize.height)
         if (userStrokes.isEmpty()) {
             val refs = resource.getNormalizedPaths(canvasDim)
-            return emptyList<Path>() to refs
+            return Triple(emptyList(), refs, 0f)
         }
 
         // Convert to Android paths and compute combined bounds
@@ -111,7 +126,7 @@ class DrawingComparer @Inject constructor() {
             maxStrokeWidth
         )
 
-        return normalizedUserPaths to referencePaths
+        return Triple(normalizedUserPaths, referencePaths, maxStrokeWidth)
     }
 
     private fun renderToBitmap(
