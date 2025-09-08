@@ -3,6 +3,7 @@ package com.example.scribbledash2.features.common.domain.model
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Matrix
+import android.graphics.PathMeasure
 
 /**
  * Represents a drawing resource loaded from SVG assets for the comparison algorithm.
@@ -83,12 +84,11 @@ data class DrawingResource(
      * Get the total path length for scoring algorithm
      */
     fun getTotalPathLength(): Float {
-        // This would need to be implemented based on path measurement utilities
-        // For now, return a placeholder - actual implementation would measure each path
-        return paths.sumOf { path ->
-            // Path length calculation would go here
-            // This is a simplified placeholder
-            0.0
-        }.toFloat()
+        var totalLength = 0f
+        paths.forEach { path ->
+            val measure = PathMeasure(path, false)
+            totalLength += measure.length
+        }
+        return totalLength
     }
 }
