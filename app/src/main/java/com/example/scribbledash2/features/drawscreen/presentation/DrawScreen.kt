@@ -67,6 +67,9 @@ fun DrawScreen(
                 },
                 onClearClicked = {
                     viewModel.onEvent(DrawScreenEvent.ClearCanvas)
+                },
+                onDone = {
+                    viewModel.onEvent(DrawScreenEvent.SubmitDrawing)
                 }
             )
         }
