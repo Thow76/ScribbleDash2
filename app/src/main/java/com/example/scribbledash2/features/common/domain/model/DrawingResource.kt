@@ -81,6 +81,23 @@ data class DrawingResource(
     }
 
     /**
+     * Get the total length of normalized paths for scoring algorithm
+     */
+    fun getNormalizedTotalPathLength(
+        canvasSize: Float,
+        strokeWidthOverride: Float? = null,
+        extraInset: Float = 0f
+    ): Float {
+        val normalizedPaths = getNormalizedPaths(canvasSize, strokeWidthOverride, extraInset)
+        var totalLength = 0f
+        normalizedPaths.forEach { path ->
+            val measure = PathMeasure(path, false)
+            totalLength += measure.length
+        }
+        return totalLength
+    }
+
+    /**
      * Get the total path length for scoring algorithm
      */
     fun getTotalPathLength(): Float {
