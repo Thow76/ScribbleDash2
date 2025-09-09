@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenUiState
-import com.example.scribbledash2.features.drawscreen.state.SubmissionResult
 import com.example.scribbledash2.features.common.domain.usecase.LoadSvgResourcesUseCase
 import com.example.scribbledash2.features.drawscreen.domain.DrawingComparer
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
@@ -186,15 +185,9 @@ class DrawScreenViewModel @Inject constructor(
                     difficultyOption,
                     DEFAULT_CANVAS_SIZE
                 )
-                val result = SubmissionResult(
-                    accuracy = comparison.score / 100f,
-                    isSuccess = comparison.score >= 70,
-                    message = comparison.rating
-                )
-
                 _uiState.value = _uiState.value.copy(
                     isSubmitting = false,
-                    submissionResult = result
+                    comparisonResult = comparison
                 )
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
@@ -213,9 +206,9 @@ class DrawScreenViewModel @Inject constructor(
     }
 
     /**
-     * Clear submission result
+     * Clear comparison result
      */
-    fun clearSubmissionResult() {
-        _uiState.value = _uiState.value.copy(submissionResult = null)
+    fun clearComparisonResult() {
+        _uiState.value = _uiState.value.copy(comparisonResult = null)
     }
 }
