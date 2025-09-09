@@ -169,7 +169,7 @@ class DrawScreenViewModel @Inject constructor(
         // This could trigger cleanup or confirmation dialogs if needed
     }
 
-    private fun handleSubmitDrawing() {
+    fun handleSubmitDrawing() {
         val currentState = _uiState.value
         if (currentState.strokes.isEmpty() || currentState.isSubmitting) return
 
