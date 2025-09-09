@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class DrawScreenViewModel @Inject constructor(
     private val loadSvgResourcesUseCase: LoadSvgResourcesUseCase,
-    private val drawingComparer: DrawingComparer
+    private val comparer: DrawingComparer
 ) : ViewModel() {
 
     // Private mutable state flow
@@ -180,7 +180,7 @@ class DrawScreenViewModel @Inject constructor(
                 val resource = currentState.targetResource ?: return@launch
                 val difficultyOption = DifficultyOption.findById(currentState.difficulty)
                     ?: DifficultyOption.BEGINNER
-                val comparison = drawingComparer.compare(
+                val comparison = comparer.compare(
                     currentState.strokes,
                     resource,
                     difficultyOption,

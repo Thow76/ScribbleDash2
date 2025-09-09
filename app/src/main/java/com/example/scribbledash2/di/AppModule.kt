@@ -52,7 +52,5 @@ object AppModule {
      */
     @Provides
     @Singleton
-    fun provideDrawingComparer(): DrawingComparer {
-        return DrawingComparer()
-    }
+    fun provideDrawingComparer(): DrawingComparer = DrawingComparer()
 }
