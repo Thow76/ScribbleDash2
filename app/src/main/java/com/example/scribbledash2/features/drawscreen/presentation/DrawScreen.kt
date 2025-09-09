@@ -8,19 +8,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import com.example.scribbledash2.features.common.domain.model.DrawingResource
-import com.example.scribbledash2.features.common.domain.repository.DrawingResourceRepository
-import com.example.scribbledash2.features.common.domain.usecase.LoadSvgResourcesUseCase
+import androidx.navigation.NavHostController
+import com.example.scribbledash2.navigation.navigateToResults
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenBottomBar
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenContent
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenTopBar
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewModel
-import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 
 /**
  * DrawScreen composable that provides the drawing interface for users
@@ -33,7 +28,7 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 @Composable
 fun DrawScreen(
     difficulty: String,
-    navController: NavController,
+    navController: NavHostController,
     viewModel: DrawScreenViewModel = hiltViewModel()
 ) {
     // Initialize ViewModel with difficulty
@@ -43,6 +38,14 @@ fun DrawScreen(
 
     // Collect UI state from ViewModel
     val uiState by viewModel.uiState.collectAsState()
+
+    // Navigate to the Results screen when a comparison result is ready
+    LaunchedEffect(uiState.comparisonResult) {
+        uiState.comparisonResult?.let { result ->
+            navController.navigateToResults(result.score, result.rating)
+            viewModel.clearComparisonResult()
+        }
+    }
 
     Scaffold(
         topBar = {

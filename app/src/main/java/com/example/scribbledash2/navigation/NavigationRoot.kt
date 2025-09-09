@@ -7,9 +7,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import android.net.Uri
 import com.example.scribbledash2.features.difficulty.presentation.DifficultySelectionScreen
 import com.example.scribbledash2.features.drawscreen.presentation.DrawScreen
 import com.example.scribbledash2.features.home.presentation.HomeScreen
+import com.example.scribbledash2.features.results.presentation.ResultsScreen
 
 /**
  * Defines the available navigation destinations in the app
@@ -18,6 +20,7 @@ sealed class Screen(val route: String) {
     object Home : Screen("home")
     object DifficultySelection : Screen("difficulty_selection")
     object Draw : Screen("draw/{difficulty}")
+    object Results : Screen("results/{score}/{rating}")
 
     // Helper method for creating parameterized routes
     fun createRoute(vararg params: String): String {
@@ -51,6 +54,14 @@ fun NavHostController.navigateToDifficultySelection() {
  */
 fun NavHostController.navigateToDraw(difficulty: String) {
     this.navigate(Screen.Draw.route.replace("{difficulty}", difficulty))
+}
+
+/**
+ * Extension function to navigate to the Results screen with score and rating parameters
+ */
+fun NavHostController.navigateToResults(score: Int, rating: String) {
+    val encodedRating = Uri.encode(rating)
+    this.navigate(Screen.Results.createRoute(score.toString(), encodedRating))
 }
 
 /**
@@ -96,6 +107,21 @@ fun NavigationRoot(
             DrawScreen(
                 difficulty = difficulty,
                 navController = navController
+            )
+        }
+
+        composable(
+            route = Screen.Results.route,
+            arguments = listOf(
+                navArgument("score") { type = NavType.IntType },
+                navArgument("rating") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val score = backStackEntry.arguments?.getInt("score") ?: 0
+            val rating = backStackEntry.arguments?.getString("rating") ?: ""
+            ResultsScreen(
+                score = score,
+                rating = rating
             )
         }
     }
