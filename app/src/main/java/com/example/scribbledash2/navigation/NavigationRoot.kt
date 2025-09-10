@@ -20,7 +20,14 @@ sealed class Screen(val route: String) {
     object Home : Screen("home")
     object DifficultySelection : Screen("difficulty_selection")
     object Draw : Screen("draw/{difficulty}")
-    object Results : Screen("results/{score}/{rating}")
+    object Results : Screen("results/{score}/{rating}") {
+        const val SCORE = "score"
+        const val RATING = "rating"
+        const val USER_BITMAP_PATH = "userBitmapPath"
+        const val REFERENCE_BITMAP_PATH = "referenceBitmapPath"
+        val routeWithArgs =
+            "results/{$SCORE}/{$RATING}?$USER_BITMAP_PATH={$USER_BITMAP_PATH}&$REFERENCE_BITMAP_PATH={$REFERENCE_BITMAP_PATH}"
+    }
 
     // Helper method for creating parameterized routes
     fun createRoute(vararg params: String): String {
@@ -57,11 +64,23 @@ fun NavHostController.navigateToDraw(difficulty: String) {
 }
 
 /**
- * Extension function to navigate to the Results screen with score and rating parameters
+ * Extension function to navigate to the Results screen with score, rating, and optional bitmap paths
  */
-fun NavHostController.navigateToResults(score: Int, rating: String) {
+fun NavHostController.navigateToResults(
+    score: Int,
+    rating: String,
+    userBitmapPath: String? = null,
+    referenceBitmapPath: String? = null,
+) {
     val encodedRating = Uri.encode(rating)
-    this.navigate(Screen.Results.createRoute(score.toString(), encodedRating))
+    var route = Screen.Results.createRoute(score.toString(), encodedRating)
+    val params = mutableListOf<String>()
+    userBitmapPath?.let { params.add("${Screen.Results.USER_BITMAP_PATH}=${Uri.encode(it)}") }
+    referenceBitmapPath?.let { params.add("${Screen.Results.REFERENCE_BITMAP_PATH}=${Uri.encode(it)}") }
+    if (params.isNotEmpty()) {
+        route += "?" + params.joinToString("&")
+    }
+    this.navigate(route)
 }
 
 /**
@@ -111,17 +130,31 @@ fun NavigationRoot(
         }
 
         composable(
-            route = Screen.Results.route,
+            route = Screen.Results.routeWithArgs,
             arguments = listOf(
-                navArgument("score") { type = NavType.IntType },
-                navArgument("rating") { type = NavType.StringType }
+                navArgument(Screen.Results.SCORE) { type = NavType.IntType },
+                navArgument(Screen.Results.RATING) { type = NavType.StringType },
+                navArgument(Screen.Results.USER_BITMAP_PATH) {
+                    type = NavType.StringType
+                    nullable = true
+                },
+                navArgument(Screen.Results.REFERENCE_BITMAP_PATH) {
+                    type = NavType.StringType
+                    nullable = true
+                }
             )
         ) { backStackEntry ->
-            val score = backStackEntry.arguments?.getInt("score") ?: 0
-            val rating = backStackEntry.arguments?.getString("rating") ?: ""
+            val score = backStackEntry.arguments?.getInt(Screen.Results.SCORE) ?: 0
+            val rating = backStackEntry.arguments?.getString(Screen.Results.RATING) ?: ""
+            val userBitmapPath =
+                backStackEntry.arguments?.getString(Screen.Results.USER_BITMAP_PATH)
+            val referenceBitmapPath =
+                backStackEntry.arguments?.getString(Screen.Results.REFERENCE_BITMAP_PATH)
             ResultsScreen(
                 score = score,
-                rating = rating
+                rating = rating,
+                userBitmapPath = userBitmapPath,
+                referenceBitmapPath = referenceBitmapPath
             )
         }
     }
