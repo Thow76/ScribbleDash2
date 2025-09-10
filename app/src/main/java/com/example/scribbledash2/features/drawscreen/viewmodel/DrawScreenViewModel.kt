@@ -6,13 +6,17 @@ import androidx.lifecycle.viewModelScope
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenUiState
+import com.example.scribbledash2.features.drawscreen.state.DrawScreenNavigationEvent
 import com.example.scribbledash2.features.common.domain.usecase.LoadSvgResourcesUseCase
 import com.example.scribbledash2.features.drawscreen.domain.DrawingComparer
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -30,6 +34,9 @@ class DrawScreenViewModel @Inject constructor(
 
     // Public immutable state flow exposed to the UI
     val uiState: StateFlow<DrawScreenUiState> = _uiState.asStateFlow()
+
+    private val _navigation = MutableSharedFlow<DrawScreenNavigationEvent>()
+    val navigation: SharedFlow<DrawScreenNavigationEvent> = _navigation.asSharedFlow()
 
     companion object {
         private const val MAX_UNDO_STROKES = 5
@@ -185,9 +192,11 @@ class DrawScreenViewModel @Inject constructor(
                     difficultyOption,
                     DEFAULT_CANVAS_SIZE
                 )
+                _navigation.emit(
+                    DrawScreenNavigationEvent.NavigateToResults(comparison)
+                )
                 _uiState.value = _uiState.value.copy(
-                    isSubmitting = false,
-                    comparisonResult = comparison
+                    isSubmitting = false
                 )
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
