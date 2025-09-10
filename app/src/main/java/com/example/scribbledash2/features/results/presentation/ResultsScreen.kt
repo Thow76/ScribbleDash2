@@ -14,6 +14,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -21,7 +23,31 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
+import com.example.scribbledash2.features.results.viewmodel.ResultsViewModel
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
+import androidx.hilt.navigation.compose.hiltViewModel
+
+/**
+ * Results screen that observes state from [ResultsViewModel].
+ */
+@Composable
+fun ResultsScreen(
+    viewModel: ResultsViewModel = hiltViewModel(),
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    val userBitmap = uiState.userBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
+    val referenceBitmap = uiState.referenceBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
+
+    ResultsContent(
+        userBitmap = userBitmap,
+        referenceBitmap = referenceBitmap,
+        result = ComparisonResult(uiState.score, uiState.rating),
+        onTryAgain = viewModel::onTryAgain,
+        modifier = modifier
+    )
+}
 
 /**
  * Displays the results of the drawing comparison.
@@ -32,7 +58,7 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
  * @param onTryAgain Callback invoked when the user taps the Try Again button.
  */
 @Composable
-fun ResultsScreen(
+private fun ResultsContent(
     userBitmap: ImageBitmap,
     referenceBitmap: ImageBitmap,
     result: ComparisonResult,
@@ -87,7 +113,7 @@ fun ResultsScreen(
 @Composable
 fun ResultsScreen(score: Int, rating: String) {
     val placeholder = ImageBitmap(1, 1)
-    ResultsScreen(
+    ResultsContent(
         userBitmap = placeholder,
         referenceBitmap = placeholder,
         result = ComparisonResult(score, rating),
@@ -106,7 +132,7 @@ private fun ResultsScreenPreview() {
     }.asImageBitmap()
 
     ScribbleDash2Theme {
-        ResultsScreen(
+        ResultsContent(
             userBitmap = userBitmap,
             referenceBitmap = referenceBitmap,
             result = ComparisonResult(85, "Great job!"),
