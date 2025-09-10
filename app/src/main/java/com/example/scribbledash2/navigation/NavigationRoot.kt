@@ -144,17 +144,8 @@ fun NavigationRoot(
                 }
             )
         ) { backStackEntry ->
-            val score = backStackEntry.arguments?.getInt(Screen.Results.SCORE) ?: 0
-            val rating = backStackEntry.arguments?.getString(Screen.Results.RATING) ?: ""
-            val userBitmapPath =
-                backStackEntry.arguments?.getString(Screen.Results.USER_BITMAP_PATH)
-            val referenceBitmapPath =
-                backStackEntry.arguments?.getString(Screen.Results.REFERENCE_BITMAP_PATH)
             ResultsScreen(
-                score = score,
-                rating = rating,
-                userBitmapPath = userBitmapPath,
-                referenceBitmapPath = referenceBitmapPath
+                backStackEntry = backStackEntry
             )
         }
     }
