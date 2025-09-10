@@ -10,12 +10,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import com.example.scribbledash2.navigation.navigateToResults
+import com.example.scribbledash2.navigation.NavRoutes
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenBottomBar
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenContent
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenTopBar
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
+import com.example.scribbledash2.features.drawscreen.state.DrawScreenNavigationEvent
 import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewModel
+import kotlinx.coroutines.flow.collect
 
 /**
  * DrawScreen composable that provides the drawing interface for users
@@ -39,11 +41,13 @@ fun DrawScreen(
     // Collect UI state from ViewModel
     val uiState by viewModel.uiState.collectAsState()
 
-    // Navigate to the Results screen when a comparison result is ready
-    LaunchedEffect(uiState.comparisonResult) {
-        uiState.comparisonResult?.let { result ->
-            navController.navigateToResults(result.score, result.rating)
-            viewModel.clearComparisonResult()
+    LaunchedEffect(Unit) {
+        viewModel.navigation.collect { event ->
+            when (event) {
+                is DrawScreenNavigationEvent.NavigateToResults -> {
+                    navController.navigate(NavRoutes.Results.createRoute(event.result))
+                }
+            }
         }
     }
 
