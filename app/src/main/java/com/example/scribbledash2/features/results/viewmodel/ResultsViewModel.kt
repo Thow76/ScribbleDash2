@@ -4,9 +4,9 @@ import android.graphics.BitmapFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
 import com.example.scribbledash2.features.results.state.ResultsNavigationEvent
 import com.example.scribbledash2.features.results.state.ResultsUiState
+import com.example.scribbledash2.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -32,16 +32,17 @@ class ResultsViewModel @Inject constructor(
     val navigation: SharedFlow<ResultsNavigationEvent> = _navigation.asSharedFlow()
 
     init {
-        val result: ComparisonResult? = savedStateHandle["comparisonResult"]
-        val userPath: String? = savedStateHandle["userBitmapPath"]
-        val referencePath: String? = savedStateHandle["referenceBitmapPath"]
+        val score: Int = savedStateHandle[Screen.Results.SCORE] ?: 0
+        val rating: String = savedStateHandle[Screen.Results.RATING] ?: ""
+        val userPath: String? = savedStateHandle[Screen.Results.USER_BITMAP_PATH]
+        val referencePath: String? = savedStateHandle[Screen.Results.REFERENCE_BITMAP_PATH]
 
         val userBitmap = userPath?.let { BitmapFactory.decodeFile(it) }
         val referenceBitmap = referencePath?.let { BitmapFactory.decodeFile(it) }
 
         _uiState.value = ResultsUiState(
-            score = result?.score ?: 0,
-            rating = result?.rating ?: "",
+            score = score,
+            rating = rating,
             userBitmap = userBitmap,
             referenceBitmap = referenceBitmap
         )

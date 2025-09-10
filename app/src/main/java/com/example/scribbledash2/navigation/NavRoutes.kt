@@ -13,4 +13,8 @@ object NavRoutes {
             return Screen.Results.createRoute(result.score.toString(), encodedRating)
         }
     }
+
+    object Difficulty {
+        val route = Screen.DifficultySelection.route
+    }
 }
