@@ -15,8 +15,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,29 +22,47 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
-import com.example.scribbledash2.features.results.viewmodel.ResultsViewModel
+import com.example.scribbledash2.navigation.Screen
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
-import androidx.hilt.navigation.compose.hiltViewModel
 
 /**
- * Results screen that observes state from [ResultsViewModel].
+ * Results screen that extracts score, rating, and optional bitmap paths from the provided
+ * [NavBackStackEntry] or its [androidx.lifecycle.SavedStateHandle].
  */
 @Composable
 fun ResultsScreen(
-    viewModel: ResultsViewModel = hiltViewModel(),
-    modifier: Modifier = Modifier
+    backStackEntry: NavBackStackEntry,
+    modifier: Modifier = Modifier,
+    onTryAgain: () -> Unit = {}
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val savedStateHandle = backStackEntry.savedStateHandle
 
-    val userBitmap = uiState.userBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
-    val referenceBitmap = uiState.referenceBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
+    val score = backStackEntry.arguments?.getInt(Screen.Results.SCORE)
+        ?: savedStateHandle.get<Int>(Screen.Results.SCORE)
+        ?: 0
+    val rating = backStackEntry.arguments?.getString(Screen.Results.RATING)
+        ?: savedStateHandle.get<String>(Screen.Results.RATING)
+        ?: ""
+    val userBitmapPath = backStackEntry.arguments?.getString(Screen.Results.USER_BITMAP_PATH)
+        ?: savedStateHandle.get<String>(Screen.Results.USER_BITMAP_PATH)
+    val referenceBitmapPath =
+        backStackEntry.arguments?.getString(Screen.Results.REFERENCE_BITMAP_PATH)
+            ?: savedStateHandle.get<String>(Screen.Results.REFERENCE_BITMAP_PATH)
+
+    val userBitmap = remember(userBitmapPath) {
+        userBitmapPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() } ?: ImageBitmap(1, 1)
+    }
+    val referenceBitmap = remember(referenceBitmapPath) {
+        referenceBitmapPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() } ?: ImageBitmap(1, 1)
+    }
 
     ResultsContent(
         userBitmap = userBitmap,
         referenceBitmap = referenceBitmap,
-        result = ComparisonResult(uiState.score, uiState.rating),
-        onTryAgain = viewModel::onTryAgain,
+        result = ComparisonResult(score, rating),
+        onTryAgain = onTryAgain,
         modifier = modifier
     )
 }
