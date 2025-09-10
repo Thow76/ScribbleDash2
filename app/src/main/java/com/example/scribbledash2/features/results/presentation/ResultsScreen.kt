@@ -15,54 +15,55 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavBackStackEntry
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
-import com.example.scribbledash2.navigation.Screen
+import com.example.scribbledash2.features.results.state.ResultsNavigationEvent
+import com.example.scribbledash2.features.results.viewmodel.ResultsViewModel
+import com.example.scribbledash2.navigation.NavRoutes
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
+import kotlinx.coroutines.flow.collect
 
 /**
- * Results screen that extracts score, rating, and optional bitmap paths from the provided
- * [NavBackStackEntry] or its [androidx.lifecycle.SavedStateHandle].
+ * Results screen that shows the drawing comparison result. Navigates back to the difficulty
+ * selection screen when the user taps Try Again.
  */
 @Composable
 fun ResultsScreen(
-    backStackEntry: NavBackStackEntry,
+    navController: NavHostController,
     modifier: Modifier = Modifier,
-    onTryAgain: () -> Unit = {}
+    viewModel: ResultsViewModel = hiltViewModel(),
 ) {
-    val savedStateHandle = backStackEntry.savedStateHandle
+    val uiState by viewModel.uiState.collectAsState()
 
-    val score = backStackEntry.arguments?.getInt(Screen.Results.SCORE)
-        ?: savedStateHandle.get<Int>(Screen.Results.SCORE)
-        ?: 0
-    val rating = backStackEntry.arguments?.getString(Screen.Results.RATING)
-        ?: savedStateHandle.get<String>(Screen.Results.RATING)
-        ?: ""
-    val userBitmapPath = backStackEntry.arguments?.getString(Screen.Results.USER_BITMAP_PATH)
-        ?: savedStateHandle.get<String>(Screen.Results.USER_BITMAP_PATH)
-    val referenceBitmapPath =
-        backStackEntry.arguments?.getString(Screen.Results.REFERENCE_BITMAP_PATH)
-            ?: savedStateHandle.get<String>(Screen.Results.REFERENCE_BITMAP_PATH)
+    LaunchedEffect(Unit) {
+        viewModel.navigation.collect { event ->
+            when (event) {
+                is ResultsNavigationEvent.NavigateToDifficultySelection -> {
+                    navController.popBackStack(NavRoutes.Difficulty.route, inclusive = false)
+                }
+            }
+        }
+    }
 
-    val userBitmap = remember(userBitmapPath) {
-        userBitmapPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() } ?: ImageBitmap(1, 1)
-    }
-    val referenceBitmap = remember(referenceBitmapPath) {
-        referenceBitmapPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() } ?: ImageBitmap(1, 1)
-    }
+    val userBitmap = uiState.userBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
+    val referenceBitmap = uiState.referenceBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
 
     ResultsContent(
         userBitmap = userBitmap,
         referenceBitmap = referenceBitmap,
-        result = ComparisonResult(score, rating),
-        onTryAgain = onTryAgain,
+        result = ComparisonResult(uiState.score, uiState.rating),
+        onTryAgain = viewModel::onTryAgain,
         modifier = modifier
     )
 }
@@ -99,14 +100,14 @@ private fun ResultsContent(
                 contentDescription = "User Drawing",
                 modifier = Modifier
                     .weight(1f)
-                    .border(1.dp, MaterialTheme.colorScheme.primary)
+                    .border(1.dp, MaterialTheme.colorScheme.primary),
             )
             Image(
                 bitmap = referenceBitmap,
                 contentDescription = "Reference Drawing",
                 modifier = Modifier
                     .weight(1f)
-                    .border(1.dp, MaterialTheme.colorScheme.primary)
+                    .border(1.dp, MaterialTheme.colorScheme.primary),
             )
         }
 
@@ -169,3 +170,4 @@ private fun ResultsScreenPreview() {
         )
     }
 }
+

@@ -143,9 +143,9 @@ fun NavigationRoot(
                     nullable = true
                 }
             )
-        ) { backStackEntry ->
+        ) {
             ResultsScreen(
-                backStackEntry = backStackEntry
+                navController = navController
             )
         }
     }
