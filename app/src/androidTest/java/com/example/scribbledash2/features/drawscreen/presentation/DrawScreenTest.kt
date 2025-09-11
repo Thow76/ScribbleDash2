@@ -6,8 +6,10 @@ import androidx.compose.ui.test.performClick
 import androidx.navigation.compose.rememberNavController
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenUiState
+import com.example.scribbledash2.features.drawscreen.state.DrawScreenNavigationEvent
 import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewModel
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +30,9 @@ class DrawScreenTest {
             strokes = listOf(DrawingStroke())
         )
         val uiStateFlow = MutableStateFlow(uiState)
+        val navigationFlow = MutableSharedFlow<DrawScreenNavigationEvent>()
         whenever(viewModel.uiState).thenReturn(uiStateFlow)
+        whenever(viewModel.navigation).thenReturn(navigationFlow)
         whenever(viewModel.initialize(any())).thenReturn(Unit)
 
         composeTestRule.setContent {
