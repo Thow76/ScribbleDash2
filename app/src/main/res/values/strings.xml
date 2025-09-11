@@ -5,6 +5,7 @@
     <string name="game_mode_one_round_wonder_description">Quick, single round drawing</string>
     <string name="home">Home</string>
     <string name="home_title">Scribble Dash</string>
+    <string name="statistics">Statistics</string>
     <string name="start_drawing">Start drawing!</string>
     <string name="select_game_mode">Select game mode</string>
     <string name="choose_difficulty">Choose a difficulty setting</string>
