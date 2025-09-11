@@ -107,6 +107,9 @@ fun NavigationRoot(
             HomeScreen(
                 onGameModeSelected = {
                     navController.navigateToDifficultySelection()
+                },
+                onStatisticsClicked = {
+                    navController.navigateToStatistics()
                 }
             )
         }
