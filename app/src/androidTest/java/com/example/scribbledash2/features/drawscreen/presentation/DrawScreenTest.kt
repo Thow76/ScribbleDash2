@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doNothing
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -33,7 +34,7 @@ class DrawScreenTest {
         val navigationFlow = MutableSharedFlow<DrawScreenNavigationEvent>()
         whenever(viewModel.uiState).thenReturn(uiStateFlow)
         whenever(viewModel.navigation).thenReturn(navigationFlow)
-        whenever(viewModel.initialize(any())).thenReturn(Unit)
+        doNothing().whenever(viewModel).initialize(any())
 
         composeTestRule.setContent {
             ScribbleDash2Theme {
