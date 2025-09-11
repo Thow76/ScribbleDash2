@@ -12,6 +12,7 @@ import com.example.scribbledash2.features.difficulty.presentation.DifficultySele
 import com.example.scribbledash2.features.drawscreen.presentation.DrawScreen
 import com.example.scribbledash2.features.home.presentation.HomeScreen
 import com.example.scribbledash2.features.results.presentation.ResultsScreen
+import com.example.scribbledash2.features.statistics.presentation.StatisticsScreen
 
 /**
  * Defines the available navigation destinations in the app
@@ -28,6 +29,7 @@ sealed class Screen(val route: String) {
         val routeWithArgs =
             "results/{$SCORE}/{$RATING}?$USER_BITMAP_PATH={$USER_BITMAP_PATH}&$REFERENCE_BITMAP_PATH={$REFERENCE_BITMAP_PATH}"
     }
+    object Statistics : Screen("statistics")
 
     // Helper method for creating parameterized routes
     fun createRoute(vararg params: String): String {
@@ -61,6 +63,13 @@ fun NavHostController.navigateToDifficultySelection() {
  */
 fun NavHostController.navigateToDraw(difficulty: String) {
     this.navigate(Screen.Draw.route.replace("{difficulty}", difficulty))
+}
+
+/**
+ * Extension function to navigate to the Statistics screen
+ */
+fun NavHostController.navigateToStatistics() {
+    this.navigate(Screen.Statistics.route)
 }
 
 /**
@@ -100,6 +109,10 @@ fun NavigationRoot(
                     navController.navigateToDifficultySelection()
                 }
             )
+        }
+
+        composable(route = Screen.Statistics.route) {
+            StatisticsScreen()
         }
 
         composable(route = Screen.DifficultySelection.route) {
