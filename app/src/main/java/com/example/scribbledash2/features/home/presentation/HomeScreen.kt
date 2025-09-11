@@ -24,12 +24,14 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
  * HomeScreen composable that serves as the entry point of the application
  *
  * @param onGameModeSelected Callback invoked when a game mode is selected
+ * @param onStatisticsClicked Callback invoked when the statistics button is pressed
  * @param viewModel The ViewModel that manages the screen's state
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onGameModeSelected: () -> Unit,
+    onStatisticsClicked: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()) {
     // Collect the UI state from the ViewModel
     val uiState by viewModel.uiState.collectAsState()
@@ -42,6 +44,7 @@ fun HomeScreen(
             HomeBottomBar(
                 onSecondaryButtonClicked = {
                     viewModel.onEvent(HomeEvent.SecondaryButtonClicked)
+                    onStatisticsClicked()
                 }
             )
         }
@@ -67,6 +70,6 @@ fun HomeScreen(
 @Composable
 fun HomeScreenPreview() {
     ScribbleDash2Theme {
-        HomeScreen(onGameModeSelected = {})
+        HomeScreen(onGameModeSelected = {}, onStatisticsClicked = {})
     }
 }
