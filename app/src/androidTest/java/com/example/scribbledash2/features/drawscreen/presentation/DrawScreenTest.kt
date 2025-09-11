@@ -11,6 +11,7 @@ import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewMod
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -30,6 +31,7 @@ class DrawScreenTest {
         val uiState = DrawScreenUiState(
             strokes = listOf(DrawingStroke())
         )
+        assertTrue(uiState.canClear)
         val uiStateFlow = MutableStateFlow(uiState)
         val navigationFlow = MutableSharedFlow<DrawScreenNavigationEvent>()
         whenever(viewModel.uiState).thenReturn(uiStateFlow)
