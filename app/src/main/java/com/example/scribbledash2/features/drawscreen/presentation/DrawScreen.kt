@@ -8,15 +8,18 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.scribbledash2.navigation.NavRoutes
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenBottomBar
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenContent
 import com.example.scribbledash2.features.drawscreen.components.DrawScreenTopBar
+import com.example.scribbledash2.features.drawscreen.state.DrawPhase
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenNavigationEvent
 import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewModel
+import com.example.scribbledash2.R
 import kotlinx.coroutines.flow.collect
 
 /**
@@ -62,21 +65,23 @@ fun DrawScreen(
             )
         },
         bottomBar = {
-            DrawScreenBottomBar(
-                canUndo = uiState.canUndo,
-                canRedo = uiState.canRedo,
-                canClear = uiState.canClear,
-                onUndoClicked = {
-                    viewModel.onEvent(DrawScreenEvent.UndoStroke)
-                },
-                onRedoClicked = {
-                    viewModel.onEvent(DrawScreenEvent.RedoStroke)
-                },
-                onClearClicked = {
-                    viewModel.onEvent(DrawScreenEvent.ClearCanvas)
-                },
-                onDone = viewModel::handleSubmitDrawing
-            )
+            if (uiState.phase == DrawPhase.DRAW) {
+                DrawScreenBottomBar(
+                    canUndo = uiState.canUndo,
+                    canRedo = uiState.canRedo,
+                    canClear = uiState.canClear,
+                    onUndoClicked = {
+                        viewModel.onEvent(DrawScreenEvent.UndoStroke)
+                    },
+                    onRedoClicked = {
+                        viewModel.onEvent(DrawScreenEvent.RedoStroke)
+                    },
+                    onClearClicked = {
+                        viewModel.onEvent(DrawScreenEvent.ClearCanvas)
+                    },
+                    onDone = viewModel::handleSubmitDrawing
+                )
+            }
         }
     ) { innerPadding ->
         Surface(
@@ -85,18 +90,28 @@ fun DrawScreen(
                 .padding(innerPadding),
             color = MaterialTheme.colorScheme.background
         ) {
-            DrawScreenContent(
-                strokes = uiState.allVisibleStrokes,
-                onStartStroke = { offset ->
-                    viewModel.onEvent(DrawScreenEvent.StartStroke(offset))
-                },
-                onUpdateStroke = { offset ->
-                    viewModel.onEvent(DrawScreenEvent.UpdateStroke(offset))
-                },
-                onEndStroke = {
-                    viewModel.onEvent(DrawScreenEvent.EndStroke)
+            when (uiState.phase) {
+                DrawPhase.PREVIEW -> {
+                    PreviewContent(
+                        reference = painterResource(id = R.drawable.ic_launcher_foreground),
+                        countdown = uiState.countdown
+                    )
                 }
-            )
+                DrawPhase.DRAW -> {
+                    DrawScreenContent(
+                        strokes = uiState.allVisibleStrokes,
+                        onStartStroke = { offset ->
+                            viewModel.onEvent(DrawScreenEvent.StartStroke(offset))
+                        },
+                        onUpdateStroke = { offset ->
+                            viewModel.onEvent(DrawScreenEvent.UpdateStroke(offset))
+                        },
+                        onEndStroke = {
+                            viewModel.onEvent(DrawScreenEvent.EndStroke)
+                        }
+                    )
+                }
+            }
         }
     }
 }
