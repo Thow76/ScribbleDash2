@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
+import com.example.scribbledash2.features.drawscreen.state.DrawPhase
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenUiState
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenNavigationEvent
@@ -12,6 +13,7 @@ import com.example.scribbledash2.features.drawscreen.domain.DrawingComparer
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -58,14 +60,27 @@ class DrawScreenViewModel @Inject constructor(
                 val resource = loadSvgResourcesUseCase.getRandomResource()
                 _uiState.value = _uiState.value.copy(
                     targetResource = resource,
-                    isLoading = false
+                    isLoading = false,
+                    phase = DrawPhase.PREVIEW,
+                    countdown = 3
                 )
+                startPreviewCountdown()
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     error = "Failed to load drawing resources: ${e.message}"
                 )
             }
+        }
+    }
+
+    private fun startPreviewCountdown() {
+        viewModelScope.launch {
+            for (i in 3 downTo 1) {
+                delay(1_000L)
+                _uiState.value = _uiState.value.copy(countdown = i - 1)
+            }
+            _uiState.value = _uiState.value.copy(phase = DrawPhase.DRAW)
         }
     }
 
