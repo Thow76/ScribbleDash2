@@ -14,15 +14,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -31,6 +39,7 @@ import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
 import com.example.scribbledash2.features.results.state.ResultsNavigationEvent
 import com.example.scribbledash2.features.results.viewmodel.ResultsViewModel
 import com.example.scribbledash2.navigation.NavRoutes
+import com.example.scribbledash2.navigation.navigateToHome
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 import kotlinx.coroutines.flow.collect
 
@@ -46,6 +55,10 @@ fun ResultsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    BackHandler {
+        navController.popBackStack(NavRoutes.Difficulty.route, inclusive = false)
+    }
+
     LaunchedEffect(Unit) {
         viewModel.navigation.collect { event ->
             when (event) {
@@ -59,13 +72,30 @@ fun ResultsScreen(
     val userBitmap = uiState.userBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
     val referenceBitmap = uiState.referenceBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
 
-    ResultsContent(
-        userBitmap = userBitmap,
-        referenceBitmap = referenceBitmap,
-        result = ComparisonResult(uiState.score, uiState.rating),
-        onTryAgain = viewModel::onTryAgain,
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Results") },
+                actions = {
+                    IconButton(onClick = { navController.navigateToHome() }) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Close"
+                        )
+                    }
+                }
+            )
+        },
         modifier = modifier
-    )
+    ) { innerPadding ->
+        ResultsContent(
+            userBitmap = userBitmap,
+            referenceBitmap = referenceBitmap,
+            result = ComparisonResult(uiState.score, uiState.rating),
+            onTryAgain = viewModel::onTryAgain,
+            modifier = Modifier.padding(innerPadding)
+        )
+    }
 }
 
 /**
@@ -100,14 +130,16 @@ private fun ResultsContent(
                 contentDescription = "User Drawing",
                 modifier = Modifier
                     .weight(1f)
-                    .border(1.dp, MaterialTheme.colorScheme.primary),
+                    .border(1.dp, MaterialTheme.colorScheme.primary)
+                    .graphicsLayer { rotationZ = -8f },
             )
             Image(
                 bitmap = referenceBitmap,
                 contentDescription = "Reference Drawing",
                 modifier = Modifier
                     .weight(1f)
-                    .border(1.dp, MaterialTheme.colorScheme.primary),
+                    .border(1.dp, MaterialTheme.colorScheme.primary)
+                    .graphicsLayer { rotationZ = 8f },
             )
         }
 
