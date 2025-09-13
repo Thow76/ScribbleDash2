@@ -26,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.collect
  * Results screen that shows the drawing comparison result. Navigates back to the difficulty
  * selection screen when the user taps Try Again.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResultsScreen(
     navController: NavHostController,
