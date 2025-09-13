@@ -1,15 +1,10 @@
 package com.example.scribbledash2.features.results.presentation
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color as AndroidColor
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +18,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,12 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
+import com.example.scribbledash2.features.results.components.DrawingComparisonRow
 import com.example.scribbledash2.features.results.state.ResultsNavigationEvent
 import com.example.scribbledash2.features.results.viewmodel.ResultsViewModel
 import com.example.scribbledash2.navigation.NavRoutes
@@ -123,27 +117,10 @@ private fun ResultsContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Image(
-                bitmap = userBitmap,
-                contentDescription = "User Drawing",
-                modifier = Modifier
-                    .weight(1f)
-                    .border(1.dp, MaterialTheme.colorScheme.primary)
-                    .graphicsLayer { rotationZ = -8f },
-            )
-            Image(
-                bitmap = referenceBitmap,
-                contentDescription = "Reference Drawing",
-                modifier = Modifier
-                    .weight(1f)
-                    .border(1.dp, MaterialTheme.colorScheme.primary)
-                    .graphicsLayer { rotationZ = 8f },
-            )
-        }
+        DrawingComparisonRow(
+            user = userBitmap,
+            reference = referenceBitmap,
+        )
 
         Text(
             text = "Score: ${result.score}",
