@@ -159,31 +159,6 @@ private fun ResultsContent(
     }
 }
 
-/**
- * Convenience overload that allows optional bitmap paths in addition to score and rating.
- * If bitmap paths are not provided, placeholder images are used.
- */
-@Composable
-fun ResultsScreen(
-    score: Int,
-    rating: String,
-    userBitmapPath: String? = null,
-    referenceBitmapPath: String? = null,
-) {
-    val userBitmap = remember(userBitmapPath) {
-        userBitmapPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() } ?: ImageBitmap(1, 1)
-    }
-    val referenceBitmap = remember(referenceBitmapPath) {
-        referenceBitmapPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() } ?: ImageBitmap(1, 1)
-    }
-
-    ResultsContent(
-        userBitmap = userBitmap,
-        referenceBitmap = referenceBitmap,
-        result = ComparisonResult(score, rating),
-        onTryAgain = {},
-    )
-}
 
 @Preview(showBackground = true)
 @Composable
