@@ -17,4 +17,7 @@
     <string name="error_message_content_description">Error: %1$s</string>
     <string name="retry_button_content_description">Try again button</string>
     <string name="error_loading_difficulties">Couldn\'t load difficulty options. Please try again.</string>
+    <string name="games_played">Games Played</string>
+    <string name="games_won">Games Won</string>
+    <string name="games_lost">Games Lost</string>
 </resources>
