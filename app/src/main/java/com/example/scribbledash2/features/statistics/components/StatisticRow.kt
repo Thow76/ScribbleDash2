@@ -1,4 +1,4 @@
-package com.example.scribbledash2.features.statistics.presentation
+package com.example.scribbledash2.features.statistics.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
