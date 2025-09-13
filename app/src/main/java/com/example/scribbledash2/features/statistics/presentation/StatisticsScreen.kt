@@ -69,7 +69,41 @@ fun StatisticsScreen(modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 private fun StatisticsScreenPreview() {
+    val sampleMetrics = listOf(
+        StatisticData(
+            number = 100,
+            percentage = 60f,
+            icon = Icons.Filled.PlayArrow,
+            labelRes = R.string.games_played
+        ),
+        StatisticData(
+            number = 60,
+            percentage = 60f,
+            icon = Icons.Filled.EmojiEvents,
+            labelRes = R.string.games_won
+        ),
+        StatisticData(
+            number = 40,
+            percentage = 40f,
+            icon = Icons.Filled.Close,
+            labelRes = R.string.games_lost
+        )
+    )
+
     ScribbleDash2Theme {
-        StatisticsScreen()
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(text = stringResource(id = R.string.statistics))
+                sampleMetrics.forEach { stat ->
+                    StatisticRow(statistics = listOf(stat))
+                }
+            }
+        }
     }
 }
