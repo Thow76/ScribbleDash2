@@ -20,4 +20,8 @@
     <string name="games_played">Games Played</string>
     <string name="games_won">Games Won</string>
     <string name="games_lost">Games Lost</string>
+    <string name="stat_games_played">Games Played</string>
+    <string name="stat_games_won">Games Won</string>
+    <string name="stat_games_lost">Games Lost</string>
+    <string name="stat_accuracy">Accuracy</string>
 </resources>
