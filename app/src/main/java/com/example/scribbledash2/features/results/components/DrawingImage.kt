@@ -25,7 +25,6 @@ fun DrawingImage(
         bitmap = bitmap,
         contentDescription = contentDescription,
         modifier = modifier
-            .weight(1f)
             .border(1.dp, MaterialTheme.colorScheme.primary)
             .graphicsLayer { rotationZ = rotationDeg }
     )
