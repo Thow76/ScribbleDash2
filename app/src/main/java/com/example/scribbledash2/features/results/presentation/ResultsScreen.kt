@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
@@ -32,6 +31,7 @@ import androidx.navigation.NavHostController
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
 import com.example.scribbledash2.features.results.components.DrawingComparisonRow
 import com.example.scribbledash2.features.results.components.ScoreText
+import com.example.scribbledash2.features.results.components.TryAgainButton
 import com.example.scribbledash2.features.results.state.ResultsNavigationEvent
 import com.example.scribbledash2.features.results.viewmodel.ResultsViewModel
 import com.example.scribbledash2.navigation.NavRoutes
@@ -128,9 +128,7 @@ private fun ResultsContent(
             text = result.rating,
             style = MaterialTheme.typography.bodyLarge
         )
-        Button(onClick = onTryAgain) {
-            Text(text = "Try Again")
-        }
+        TryAgainButton(onTryAgain)
     }
 }
 
