@@ -10,6 +10,7 @@
     <string name="select_game_mode">Select game mode</string>
     <string name="choose_difficulty">Choose a difficulty setting</string>
     <string name="difficulty_selection_title">Select Difficulty</string>
+    <string name="results">Results</string>
     <string name="close">Close</string>
 
     <!-- Error handling strings -->
