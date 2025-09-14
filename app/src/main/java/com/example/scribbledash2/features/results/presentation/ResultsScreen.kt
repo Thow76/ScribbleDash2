@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
 import com.example.scribbledash2.features.results.components.DrawingComparisonRow
+import com.example.scribbledash2.features.results.components.ScoreText
 import com.example.scribbledash2.features.results.state.ResultsNavigationEvent
 import com.example.scribbledash2.features.results.viewmodel.ResultsViewModel
 import com.example.scribbledash2.navigation.NavRoutes
@@ -122,10 +123,7 @@ private fun ResultsContent(
             reference = referenceBitmap,
         )
 
-        Text(
-            text = "Score: ${result.score}",
-            style = MaterialTheme.typography.headlineSmall
-        )
+        ScoreText(score = result.score)
         Text(
             text = result.rating,
             style = MaterialTheme.typography.bodyLarge
