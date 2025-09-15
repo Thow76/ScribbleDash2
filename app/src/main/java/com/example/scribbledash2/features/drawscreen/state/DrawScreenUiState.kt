@@ -1,5 +1,6 @@
 package com.example.scribbledash2.features.drawscreen.state
 
+import androidx.compose.ui.graphics.ImageBitmap
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
@@ -24,7 +25,8 @@ data class DrawScreenUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val isSubmitting: Boolean = false,
-    val comparisonResult: ComparisonResult? = null
+    val comparisonResult: ComparisonResult? = null,
+    val previewBitmap: ImageBitmap? = null
 ) {
     // Derived properties for button states
     val canUndo: Boolean get() = strokes.isNotEmpty()
