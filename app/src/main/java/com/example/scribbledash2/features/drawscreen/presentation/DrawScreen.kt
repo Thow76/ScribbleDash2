@@ -9,9 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.scribbledash2.navigation.NavRoutes
@@ -95,11 +93,8 @@ fun DrawScreen(
         ) {
             when (uiState.phase) {
                 DrawPhase.PREVIEW -> {
-                    val previewBitmap = uiState.previewBitmap ?: run {
-                        val painter = painterResource(id = R.drawable.ic_launcher_foreground)
-                        (painter as? BitmapPainter)?.imageBitmap
-                            ?: ImageBitmap.imageResource(id = R.drawable.ic_launcher_foreground)
-                    }
+                    val previewBitmap = uiState.previewBitmap
+                        ?: ImageBitmap.imageResource(R.drawable.ic_launcher_foreground)
                     PreviewContent(
                         reference = previewBitmap,
                         countdown = uiState.countdown
