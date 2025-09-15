@@ -1,5 +1,6 @@
 package com.example.scribbledash2.features.common.data.repository
 
+import android.util.Log
 import com.example.scribbledash2.features.common.data.datasource.AssetSvgDataSource
 import com.example.scribbledash2.features.common.data.datasource.CacheDataSource
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
@@ -17,16 +18,26 @@ class DrawingResourceRepositoryImpl @Inject constructor(
     private val cacheDataSource: CacheDataSource
 ) : DrawingResourceRepository {
 
+    companion object {
+        private const val TAG = "DrawingResourceRepo"
+    }
+
     /**
      * Ensure resources are loaded from assets if cache is empty and then return them.
      * Subsequent calls will return cached resources without reloading.
      */
     private suspend fun loadResourcesIfCacheEmpty(): List<DrawingResource> {
         val cached = cacheDataSource.getAllCachedResources()
-        if (cached.isNotEmpty()) return cached
+        if (cached.isNotEmpty()) {
+            Log.d(TAG, "Returning ${cached.size} drawing resources from cache")
+            return cached
+        }
 
+        Log.d(TAG, "Cache empty. Loading drawing resources from assets")
         assetDataSource.loadSvgResources()
-        return cacheDataSource.getAllCachedResources()
+        val refreshed = cacheDataSource.getAllCachedResources()
+        Log.d(TAG, "Loaded ${refreshed.size} drawing resources into cache")
+        return refreshed
     }
 
     override suspend fun loadAllResources(): List<DrawingResource> {
