@@ -12,8 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.scribbledash2.R
@@ -22,13 +22,13 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 /**
  * Preview content displaying the reference image and countdown timer.
  *
- * @param reference Painter for the SVG reference image
+ * @param reference ImageBitmap for the reference image
  * @param countdown Remaining seconds before the drawing begins
  * @param modifier Modifier for styling the component
  */
 @Composable
 fun PreviewContent(
-    reference: Painter,
+    reference: ImageBitmap?,
     countdown: Int,
     modifier: Modifier = Modifier
 ) {
@@ -53,11 +53,13 @@ fun PreviewContent(
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = reference,
-                contentDescription = "Reference image",
-                modifier = Modifier.padding(16.dp)
-            )
+            reference?.let {
+                Image(
+                    bitmap = it,
+                    contentDescription = "Reference image",
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
         }
         Text(text = "${countdown} seconds left")
     }
@@ -68,7 +70,7 @@ fun PreviewContent(
 fun PreviewContentPreview() {
     ScribbleDash2Theme {
         PreviewContent(
-            reference = painterResource(id = R.drawable.ic_launcher_foreground),
+            reference = ImageBitmap.imageResource(id = R.drawable.ic_launcher_foreground),
             countdown = 3
         )
     }
