@@ -9,9 +9,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @HiltAndroidApp
-class ScribbleDashApplication @Inject constructor(
-    private val loadSvgResourcesUseCase: LoadSvgResourcesUseCase,
-) : Application() {
+class ScribbleDashApplication  : Application() {
+    @Inject
+    lateinit var loadSvgResourcesUseCase: LoadSvgResourcesUseCase
     override fun onCreate() {
         super.onCreate()
 
