@@ -44,7 +44,7 @@ class DrawScreenViewModel @Inject constructor(
     companion object {
         private const val MAX_UNDO_STROKES = 5
         private const val MAX_REDO_STROKES = 5
-        private const val DEFAULT_CANVAS_SIZE = 100f
+        private const val DEFAULT_CANVAS_SIZE = 256f
     }
 
     /**
