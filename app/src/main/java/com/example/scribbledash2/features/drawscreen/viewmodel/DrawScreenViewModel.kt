@@ -59,15 +59,22 @@ class DrawScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val resource = loadSvgResourcesUseCase.getRandomResource()
-                val generatedBitmap = resource.toImageBitmap(DEFAULT_CANVAS_SIZE)
-                _uiState.value = _uiState.value.copy(
-                    targetResource = resource,
-                    previewBitmap = generatedBitmap,
-                    isLoading = false,
-                    phase = DrawPhase.PREVIEW,
-                    countdown = 3
-                )
-                startPreviewCountdown()
+                if (resource != null) {
+                    val generatedBitmap = resource.toImageBitmap(DEFAULT_CANVAS_SIZE)
+                    _uiState.value = _uiState.value.copy(
+                        targetResource = resource,
+                        previewBitmap = generatedBitmap,
+                        isLoading = false,
+                        phase = DrawPhase.PREVIEW,
+                        countdown = 3
+                    )
+                    startPreviewCountdown()
+                } else {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = "Failed to load drawing resources"
+                    )
+                }
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
