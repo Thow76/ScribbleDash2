@@ -10,6 +10,7 @@ import com.example.scribbledash2.features.drawscreen.state.DrawScreenUiState
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenNavigationEvent
 import com.example.scribbledash2.features.common.domain.usecase.LoadSvgResourcesUseCase
 import com.example.scribbledash2.features.drawscreen.domain.DrawingComparer
+import com.example.scribbledash2.features.drawscreen.domain.toImageBitmap
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -58,8 +59,10 @@ class DrawScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val resource = loadSvgResourcesUseCase.getRandomResource()
+                val generatedBitmap = resource.toImageBitmap(DEFAULT_CANVAS_SIZE)
                 _uiState.value = _uiState.value.copy(
                     targetResource = resource,
+                    previewBitmap = generatedBitmap,
                     isLoading = false,
                     phase = DrawPhase.PREVIEW,
                     countdown = 3
