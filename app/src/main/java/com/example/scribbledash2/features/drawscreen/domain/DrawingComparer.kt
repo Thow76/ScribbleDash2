@@ -30,6 +30,13 @@ typealias Difficulty = DifficultyOption
 @Singleton
 class DrawingComparer @Inject constructor() {
 
+    private data class NormalizedDrawingData(
+        val userPaths: List<Path>,
+        val referencePaths: List<Path>,
+        val userStrokeWidth: Float,
+        val referenceStrokeWidth: Float
+    )
+
     /**
      * Compare user-drawn strokes with a target resource.
      *
@@ -47,18 +54,22 @@ class DrawingComparer @Inject constructor() {
     ): ComparisonResult {
         // Normalize both the user and reference paths to a common space
         val canvas = Size(canvasSize, canvasSize)
-        val (
-            normalizedUserPaths,
-            normalizedReferencePaths,
-            strokeWidth
-        ) = normalizePaths(userStrokes, resource, difficulty, canvas)
+        val normalized = normalizePaths(userStrokes, resource, difficulty, canvas)
 
         // Render normalized paths to bitmaps for later calculations
-        val userBitmap = renderToBitmap(normalizedUserPaths, canvas, strokeWidth)
-        val referenceBitmap = renderToBitmap(normalizedReferencePaths, canvas, strokeWidth)
+        val userBitmap = renderToBitmap(
+            normalized.userPaths,
+            canvas,
+            normalized.userStrokeWidth
+        )
+        val referenceBitmap = renderToBitmap(
+            normalized.referencePaths,
+            canvas,
+            normalized.referenceStrokeWidth
+        )
 
         val coverage = calculateCoverage(userBitmap, referenceBitmap)
-        val penalty = calculateLengthPenalty(normalizedUserPaths, normalizedReferencePaths)
+        val penalty = calculateLengthPenalty(normalized.userPaths, normalized.referencePaths)
         // Both coverage and penalty are expressed as percentages in the 0–100 range.
         val rawScore = coverage - penalty
         val finalScore = rawScore.coerceIn(0f, 100f)
@@ -80,11 +91,21 @@ class DrawingComparer @Inject constructor() {
         resource: DrawingResource,
         difficulty: Difficulty,
         canvasSize: Size
-    ): Triple<List<Path>, List<Path>, Float> {
+    ): NormalizedDrawingData {
         val canvasDim = minOf(canvasSize.width, canvasSize.height)
+        val fallbackStrokeWidth = resource.strokeWidth.takeIf { it > 0f } ?: 1f
         if (userStrokes.isEmpty()) {
-            val refs = resource.getNormalizedPaths(canvasDim)
-            return Triple(emptyList(), refs, 0f)
+            val referenceStrokeWidth = difficulty.calculateAdjustedStrokeWidth(fallbackStrokeWidth)
+            val refs = resource.getNormalizedPaths(
+                canvasDim,
+                referenceStrokeWidth
+            )
+            return NormalizedDrawingData(
+                emptyList(),
+                refs,
+                0f,
+                referenceStrokeWidth
+            )
         }
 
         // Convert to Android paths and compute combined bounds
@@ -98,27 +119,29 @@ class DrawingComparer @Inject constructor() {
             androidPaths.add(aPath)
         }
 
-        // Determine difficulty factor
-        val difficultyFactor = when (difficulty) {
-            Difficulty.BEGINNER -> 1f
-            Difficulty.CHALLENGING -> 0.75f
-            Difficulty.MASTER -> 0.5f
-            else -> 1f
+        // Calculate inset using maximum stroke width
+        val userStrokeWidth = userStrokes.maxOf { it.strokeWidth }.takeIf { it > 0f } ?: fallbackStrokeWidth
+        val extraInset = userStrokeWidth / 2f
+        val inset = (userStrokeWidth / 2f) + extraInset
+
+        val insetBounds = RectF(userBounds).apply {
+            inset(inset, inset)
+            if (width() <= 0f) {
+                val halfWidth = userStrokeWidth / 2f
+                val centerX = userBounds.centerX()
+                left = centerX - halfWidth
+                right = centerX + halfWidth
+            }
+            if (height() <= 0f) {
+                val halfHeight = userStrokeWidth / 2f
+                val centerY = userBounds.centerY()
+                top = centerY - halfHeight
+                bottom = centerY + halfHeight
+            }
         }
 
-        // Calculate inset using maximum stroke width
-        val maxStrokeWidth = userStrokes.maxOf { it.strokeWidth } * difficultyFactor
-        val inset = maxStrokeWidth / 2f
-
-        val insetBounds = RectF(
-            userBounds.left + inset,
-            userBounds.top + inset,
-            userBounds.right - inset,
-            userBounds.bottom - inset
-        )
-
-        // Preserve aspect ratio while scaling to a square canvas
-        val scale = canvasDim / maxOf(insetBounds.width(), insetBounds.height())
+        val maxInsetDimension = maxOf(insetBounds.width(), insetBounds.height()).takeIf { it > 0f } ?: 1f
+        val scale = if (canvasDim <= 0f) 1f else canvasDim / maxInsetDimension
 
         val matrix = Matrix().apply {
             postTranslate(-insetBounds.left, -insetBounds.top)
@@ -133,12 +156,18 @@ class DrawingComparer @Inject constructor() {
         }
 
         // Normalize reference paths using same canvas dimension and stroke width
+        val referenceStrokeWidth = difficulty.calculateAdjustedStrokeWidth(userStrokeWidth)
         val referencePaths = resource.getNormalizedPaths(
             canvasDim,
-            maxStrokeWidth
+            referenceStrokeWidth
         )
 
-        return Triple(normalizedUserPaths, referencePaths, maxStrokeWidth)
+        return NormalizedDrawingData(
+            normalizedUserPaths,
+            referencePaths,
+            userStrokeWidth,
+            referenceStrokeWidth
+        )
     }
 
     private fun renderToBitmap(
@@ -159,7 +188,7 @@ class DrawingComparer @Inject constructor() {
             isAntiAlias = true
             style = Paint.Style.STROKE
             color = Color.BLACK
-            this.strokeWidth = strokeWidth
+            this.strokeWidth = strokeWidth.coerceAtLeast(1f)
         }
 
         for (path in paths) {
