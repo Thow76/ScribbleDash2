@@ -77,9 +77,6 @@ fun DrawScreen(
                     onRedoClicked = {
                         viewModel.onEvent(DrawScreenEvent.RedoStroke)
                     },
-                    onClearClicked = {
-                        viewModel.onEvent(DrawScreenEvent.ClearCanvas)
-                    },
                     onDone = viewModel::handleSubmitDrawing
                 )
             }
