@@ -105,7 +105,6 @@ class DrawScreenViewModel @Inject constructor(
             is DrawScreenEvent.UndoStroke -> handleUndo()
             is DrawScreenEvent.RedoStroke -> handleRedo()
             is DrawScreenEvent.ClearCanvas -> handleClearCanvas()
-            is DrawScreenEvent.NavigateBack -> handleNavigateBack()
             is DrawScreenEvent.SubmitDrawing -> handleSubmitDrawing()
         }
     }
@@ -193,11 +192,6 @@ class DrawScreenViewModel @Inject constructor(
             currentStroke = null,
             redoStack = emptyList()
         )
-    }
-
-    private fun handleNavigateBack() {
-        // Navigation is typically handled by the UI layer
-        // This could trigger cleanup or confirmation dialogs if needed
     }
 
     fun handleSubmitDrawing() {

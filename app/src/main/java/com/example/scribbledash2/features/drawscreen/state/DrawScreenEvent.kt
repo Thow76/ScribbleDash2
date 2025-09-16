@@ -12,6 +12,5 @@ sealed class DrawScreenEvent {
     object UndoStroke : DrawScreenEvent()
     object RedoStroke : DrawScreenEvent()
     object ClearCanvas : DrawScreenEvent()
-    object NavigateBack : DrawScreenEvent()
     object SubmitDrawing : DrawScreenEvent()
 }
