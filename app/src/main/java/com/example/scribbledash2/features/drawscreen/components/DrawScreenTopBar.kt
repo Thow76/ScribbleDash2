@@ -1,7 +1,7 @@
 package com.example.scribbledash2.features.drawscreen.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -11,14 +11,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.scribbledash2.R
 import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 
 /**
  * Top app bar for the DrawScreen with navigation and title
  *
  * @param difficulty The selected difficulty level to display in the title
- * @param onBackClicked Callback invoked when the back button is clicked
+ * @param onBackClicked Callback invoked when the close button is clicked
  * @param modifier Modifier for styling the component
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,8 +43,8 @@ fun DrawScreenTopBar(
                 onClick = onBackClicked
             ) {
                 Icon(
-                    imageVector = Icons.Default.ArrowBack,
-                    contentDescription = "Back"
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.close)
                 )
             }
         },
