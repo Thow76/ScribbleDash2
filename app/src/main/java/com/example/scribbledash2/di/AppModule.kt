@@ -1,5 +1,6 @@
 package com.example.scribbledash2.di
 
+import android.content.Context
 import com.example.scribbledash2.features.common.data.datasource.CacheDataSource
 import com.example.scribbledash2.features.common.domain.utils.SvgParser
 import com.example.scribbledash2.features.difficulty.domain.usecase.GetDifficultyOptionsUseCase
@@ -7,6 +8,7 @@ import com.example.scribbledash2.features.drawscreen.domain.DrawingComparer
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -52,5 +54,7 @@ object AppModule {
      */
     @Provides
     @Singleton
-    fun provideDrawingComparer(): DrawingComparer = DrawingComparer()
+    fun provideDrawingComparer(
+        @ApplicationContext context: Context,
+    ): DrawingComparer = DrawingComparer(context)
 }

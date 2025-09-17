@@ -8,5 +8,7 @@ package com.example.scribbledash2.features.drawscreen.domain
  */
 data class ComparisonResult(
     val score: Int,
-    val rating: String
+    val rating: String,
+    val userBitmapPath: String? = null,
+    val referenceBitmapPath: String? = null,
 )
