@@ -9,7 +9,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
@@ -46,8 +45,8 @@ fun ResultsScreen(
         }
     }
 
-    val userBitmap = uiState.userBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
-    val referenceBitmap = uiState.referenceBitmap?.asImageBitmap() ?: ImageBitmap(1, 1)
+    val userBitmap = uiState.userBitmap ?: ImageBitmap(1, 1)
+    val referenceBitmap = uiState.referenceBitmap ?: ImageBitmap(1, 1)
 
     Scaffold(
         topBar = {

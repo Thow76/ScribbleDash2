@@ -1,6 +1,6 @@
 package com.example.scribbledash2.features.results.state
 
-import android.graphics.Bitmap
+import androidx.compose.ui.graphics.ImageBitmap
 
 /**
  * Represents the UI state for the Results screen
@@ -8,6 +8,6 @@ import android.graphics.Bitmap
 data class ResultsUiState(
     val score: Int = 0,
     val rating: String = "",
-    val userBitmap: Bitmap? = null,
-    val referenceBitmap: Bitmap? = null
+    val userBitmap: ImageBitmap? = null,
+    val referenceBitmap: ImageBitmap? = null
 )
