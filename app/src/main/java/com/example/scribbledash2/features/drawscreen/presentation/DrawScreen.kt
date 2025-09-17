@@ -50,12 +50,14 @@ fun DrawScreen(
         viewModel.navigation.collect { event ->
             when (event) {
                 is DrawScreenNavigationEvent.NavigateToResults -> {
-                    navController.navigateToResults(
-                        score = event.result.score,
-                        rating = event.result.rating,
-                        userBitmapPath = event.userBitmapPath,
-                        referenceBitmapPath = event.referenceBitmapPath
-                    )
+                    with(event) {
+                        navController.navigateToResults(
+                            score = result.score,
+                            rating = result.rating,
+                            userBitmapPath = userBitmapPath,
+                            referenceBitmapPath = referenceBitmapPath,
+                        )
+                    }
                 }
             }
         }

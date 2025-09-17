@@ -13,17 +13,29 @@ object NavRoutes {
             userBitmapPath: String? = null,
             referenceBitmapPath: String? = null,
         ): String {
-            val encodedRating = Uri.encode(rating)
-            var route = Screen.Results.createRoute(score.toString(), encodedRating)
-            val params = mutableListOf<String>()
-            userBitmapPath?.let { params.add("${Screen.Results.USER_BITMAP_PATH}=${Uri.encode(it)}") }
-            referenceBitmapPath?.let {
-                params.add("${Screen.Results.REFERENCE_BITMAP_PATH}=${Uri.encode(it)}")
+            val baseRoute = Screen.Results.createRoute(
+                score.toString(),
+                Uri.encode(rating)
+            )
+
+            val queryParameters = listOfNotNull(
+                userBitmapPath?.let {
+                    "${Screen.Results.USER_BITMAP_PATH}=${Uri.encode(it)}"
+                },
+                referenceBitmapPath?.let {
+                    "${Screen.Results.REFERENCE_BITMAP_PATH}=${Uri.encode(it)}"
+                }
+            )
+
+            if (queryParameters.isEmpty()) {
+                return baseRoute
             }
-            if (params.isNotEmpty()) {
-                route += "?" + params.joinToString("&")
+
+            return buildString {
+                append(baseRoute)
+                append("?")
+                append(queryParameters.joinToString("&"))
             }
-            return route
         }
     }
 
