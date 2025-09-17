@@ -10,6 +10,7 @@ import android.graphics.PathMeasure
 import android.graphics.PorterDuff
 import android.graphics.RectF
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asAndroidPath
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
@@ -62,13 +63,19 @@ class DrawingComparer @Inject constructor() {
             canvas,
             normalized.userStrokeWidth
         )
-        val referenceBitmap = renderToBitmap(
+        val scoringReferenceBitmap = renderToBitmap(
             normalized.referencePaths,
             canvas,
             normalized.referenceStrokeWidth
         )
 
-        val coverage = calculateCoverage(userBitmap, referenceBitmap)
+        val coverage = calculateCoverage(userBitmap, scoringReferenceBitmap)
+        // Release the scoring reference bitmap now that it has served its purpose
+        scoringReferenceBitmap.recycle()
+
+        val displayReferenceBitmap = resource
+            .toImageBitmap(canvas.width)
+            .asAndroidBitmap()
         val penalty = calculateLengthPenalty(normalized.userPaths, normalized.referencePaths)
         // Both coverage and penalty are expressed as percentages in the 0–100 range.
         val rawScore = coverage - penalty
@@ -86,7 +93,7 @@ class DrawingComparer @Inject constructor() {
             score = finalScore.toInt(),
             rating = rating,
             userBitmap = userBitmap,
-            referenceBitmap = referenceBitmap,
+            referenceBitmap = displayReferenceBitmap,
         )
     }
 
