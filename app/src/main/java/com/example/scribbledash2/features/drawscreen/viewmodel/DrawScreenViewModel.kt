@@ -1,5 +1,7 @@
 package com.example.scribbledash2.features.drawscreen.viewmodel
 
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,6 +15,9 @@ import com.example.scribbledash2.features.drawscreen.domain.DrawingComparer
 import com.example.scribbledash2.features.drawscreen.domain.toImageBitmap
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import java.io.FileOutputStream
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -29,7 +34,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class DrawScreenViewModel @Inject constructor(
     private val loadSvgResourcesUseCase: LoadSvgResourcesUseCase,
-    private val comparer: DrawingComparer
+    private val comparer: DrawingComparer,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     // Private mutable state flow
@@ -45,6 +51,28 @@ class DrawScreenViewModel @Inject constructor(
         private const val MAX_UNDO_STROKES = 5
         private const val MAX_REDO_STROKES = 5
         private const val DEFAULT_CANVAS_SIZE = 256f
+        private const val CACHE_DIRECTORY = "comparison"
+    }
+
+    private fun persistBitmap(bitmap: Bitmap, prefix: String): String? {
+        val cacheDirectory = File(context.cacheDir, CACHE_DIRECTORY).apply {
+            if (!exists()) {
+                mkdirs()
+            }
+        }
+
+        return try {
+            val tempFile = File.createTempFile(prefix, ".png", cacheDirectory)
+            FileOutputStream(tempFile).use { outputStream ->
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)) {
+                    tempFile.delete()
+                    return null
+                }
+            }
+            tempFile.absolutePath
+        } catch (error: Exception) {
+            null
+        }
     }
 
     /**
@@ -211,8 +239,16 @@ class DrawScreenViewModel @Inject constructor(
                     difficultyOption,
                     DEFAULT_CANVAS_SIZE
                 )
+                val userBitmapPath = comparison.userBitmap?.let { persistBitmap(it, prefix = "user") }
+                val referenceBitmapPath = comparison.referenceBitmap?.let {
+                    persistBitmap(it, prefix = "reference")
+                }
                 _navigation.emit(
-                    DrawScreenNavigationEvent.NavigateToResults(comparison)
+                    DrawScreenNavigationEvent.NavigateToResults(
+                        result = comparison,
+                        userBitmapPath = userBitmapPath,
+                        referenceBitmapPath = referenceBitmapPath
+                    )
                 )
                 _uiState.value = _uiState.value.copy(
                     isSubmitting = false

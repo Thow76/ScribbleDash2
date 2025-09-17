@@ -20,8 +20,8 @@ import com.example.scribbledash2.features.drawscreen.state.DrawScreenEvent
 import com.example.scribbledash2.features.drawscreen.state.DrawScreenNavigationEvent
 import com.example.scribbledash2.features.drawscreen.viewmodel.DrawScreenViewModel
 import com.example.scribbledash2.R
-import com.example.scribbledash2.navigation.NavRoutes
 import com.example.scribbledash2.navigation.navigateToHome
+import com.example.scribbledash2.navigation.navigateToResults
 import kotlinx.coroutines.flow.collect
 
 /**
@@ -50,7 +50,12 @@ fun DrawScreen(
         viewModel.navigation.collect { event ->
             when (event) {
                 is DrawScreenNavigationEvent.NavigateToResults -> {
-                    navController.navigate(NavRoutes.Results.createRoute(event.result))
+                    navController.navigateToResults(
+                        score = event.result.score,
+                        rating = event.result.rating,
+                        userBitmapPath = event.userBitmapPath,
+                        referenceBitmapPath = event.referenceBitmapPath
+                    )
                 }
             }
         }

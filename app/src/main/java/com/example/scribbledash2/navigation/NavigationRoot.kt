@@ -7,7 +7,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import android.net.Uri
 import com.example.scribbledash2.features.difficulty.presentation.DifficultySelectionScreen
 import com.example.scribbledash2.features.drawscreen.presentation.DrawScreen
 import com.example.scribbledash2.features.home.presentation.HomeScreen
@@ -81,14 +80,12 @@ fun NavHostController.navigateToResults(
     userBitmapPath: String? = null,
     referenceBitmapPath: String? = null,
 ) {
-    val encodedRating = Uri.encode(rating)
-    var route = Screen.Results.createRoute(score.toString(), encodedRating)
-    val params = mutableListOf<String>()
-    userBitmapPath?.let { params.add("${Screen.Results.USER_BITMAP_PATH}=${Uri.encode(it)}") }
-    referenceBitmapPath?.let { params.add("${Screen.Results.REFERENCE_BITMAP_PATH}=${Uri.encode(it)}") }
-    if (params.isNotEmpty()) {
-        route += "?" + params.joinToString("&")
-    }
+    val route = NavRoutes.Results.createRoute(
+        score = score,
+        rating = rating,
+        userBitmapPath = userBitmapPath,
+        referenceBitmapPath = referenceBitmapPath
+    )
     this.navigate(route)
 }
 
