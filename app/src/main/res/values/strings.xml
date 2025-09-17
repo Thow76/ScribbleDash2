@@ -25,4 +25,5 @@
     <string name="stat_games_won">Games Won</string>
     <string name="stat_games_lost">Games Lost</string>
     <string name="stat_accuracy">Accuracy</string>
+    <string name="results_accuracy">Accuracy: %1$d%%</string>
 </resources>
