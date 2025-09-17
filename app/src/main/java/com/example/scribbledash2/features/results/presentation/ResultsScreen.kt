@@ -8,7 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
@@ -45,9 +44,6 @@ fun ResultsScreen(
         }
     }
 
-    val userBitmap = uiState.userBitmap ?: ImageBitmap(1, 1)
-    val referenceBitmap = uiState.referenceBitmap ?: ImageBitmap(1, 1)
-
     Scaffold(
         topBar = {
             ResultsTopBar { navController.navigateToHome() }
@@ -55,8 +51,8 @@ fun ResultsScreen(
         modifier = modifier
     ) { innerPadding ->
         ResultsContent(
-            userBitmap = userBitmap,
-            referenceBitmap = referenceBitmap,
+            userBitmap = uiState.userBitmap,
+            referenceBitmap = uiState.referenceBitmap,
             result = ComparisonResult(uiState.score, uiState.rating),
             onTryAgain = viewModel::onTryAgain,
             modifier = Modifier.padding(innerPadding)

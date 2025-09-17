@@ -10,24 +10,30 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun DrawingComparisonRow(
-    user: ImageBitmap,
-    reference: ImageBitmap,
+    user: ImageBitmap?,
+    reference: ImageBitmap?,
     modifier: Modifier = Modifier
 ) {
+    if (user == null && reference == null) return
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        DrawingImage(
-            bitmap = user,
-            rotationDeg = -8f,
-            contentDescription = "User Drawing",
-        )
-        DrawingImage(
-            bitmap = reference,
-            rotationDeg = 8f,
-            contentDescription = "Reference Drawing",
-        )
+        user?.let {
+            DrawingImage(
+                bitmap = it,
+                rotationDeg = -8f,
+                contentDescription = "User Drawing",
+            )
+        }
+        reference?.let {
+            DrawingImage(
+                bitmap = it,
+                rotationDeg = 8f,
+                contentDescription = "Reference Drawing",
+            )
+        }
     }
 }
 
