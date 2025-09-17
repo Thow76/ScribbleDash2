@@ -21,15 +21,15 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 /**
  * Displays the results of the drawing comparison.
  *
- * @param userBitmap The user's drawing as an [ImageBitmap].
- * @param referenceBitmap The reference drawing as an [ImageBitmap].
+ * @param userBitmap The user's drawing as an [ImageBitmap], if available.
+ * @param referenceBitmap The reference drawing as an [ImageBitmap], if available.
  * @param result The [ComparisonResult] containing score and rating text.
  * @param onTryAgain Callback invoked when the user taps the Try Again button.
  */
 @Composable
 fun ResultsContent(
-    userBitmap: ImageBitmap,
-    referenceBitmap: ImageBitmap,
+    userBitmap: ImageBitmap?,
+    referenceBitmap: ImageBitmap?,
     result: ComparisonResult,
     onTryAgain: () -> Unit,
     modifier: Modifier = Modifier,
@@ -41,10 +41,12 @@ fun ResultsContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        DrawingComparisonRow(
-            user = userBitmap,
-            reference = referenceBitmap,
-        )
+        if (userBitmap != null || referenceBitmap != null) {
+            DrawingComparisonRow(
+                user = userBitmap,
+                reference = referenceBitmap,
+            )
+        }
 
         ScoreText(score = result.score)
         Text(
