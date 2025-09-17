@@ -1,6 +1,8 @@
 package com.example.scribbledash2.features.results.viewmodel
 
 import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,11 +36,11 @@ class ResultsViewModel @Inject constructor(
     init {
         val score: Int = savedStateHandle[Screen.Results.SCORE] ?: 0
         val rating: String = savedStateHandle[Screen.Results.RATING] ?: ""
-        val userPath: String? = savedStateHandle[Screen.Results.USER_BITMAP_PATH]
-        val referencePath: String? = savedStateHandle[Screen.Results.REFERENCE_BITMAP_PATH]
+        val userBitmapPath: String? = savedStateHandle[Screen.Results.USER_BITMAP_PATH]
+        val referenceBitmapPath: String? = savedStateHandle[Screen.Results.REFERENCE_BITMAP_PATH]
 
-        val userBitmap = userPath?.let { BitmapFactory.decodeFile(it) }
-        val referenceBitmap = referencePath?.let { BitmapFactory.decodeFile(it) }
+        val userBitmap = loadImageBitmap(userBitmapPath)
+        val referenceBitmap = loadImageBitmap(referenceBitmapPath)
 
         _uiState.value = ResultsUiState(
             score = score,
@@ -46,6 +48,12 @@ class ResultsViewModel @Inject constructor(
             userBitmap = userBitmap,
             referenceBitmap = referenceBitmap
         )
+    }
+
+    private fun loadImageBitmap(path: String?): ImageBitmap? {
+        if (path.isNullOrBlank()) return null
+
+        return BitmapFactory.decodeFile(path)?.asImageBitmap()
     }
 
     /**
