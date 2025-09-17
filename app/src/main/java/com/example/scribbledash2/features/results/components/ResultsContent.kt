@@ -48,7 +48,7 @@ fun ResultsContent(
             )
         }
 
-        ScoreText(score = result.score)
+        ScoreText(score = result.score.coerceIn(0, 100))
         Text(
             text = result.rating,
             style = MaterialTheme.typography.bodyLarge,
