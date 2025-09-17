@@ -1,21 +1,23 @@
 package com.example.scribbledash2.navigation
 
 import android.net.Uri
-import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
 
 /**
  * Helper object for building navigation routes.
  */
 object NavRoutes {
     object Results {
-        fun createRoute(result: ComparisonResult): String {
-            val encodedRating = Uri.encode(result.rating)
-            var route = Screen.Results.createRoute(result.score.toString(), encodedRating)
+        fun createRoute(
+            score: Int,
+            rating: String,
+            userBitmapPath: String? = null,
+            referenceBitmapPath: String? = null,
+        ): String {
+            val encodedRating = Uri.encode(rating)
+            var route = Screen.Results.createRoute(score.toString(), encodedRating)
             val params = mutableListOf<String>()
-            result.userBitmapPath?.let {
-                params.add("${Screen.Results.USER_BITMAP_PATH}=${Uri.encode(it)}")
-            }
-            result.referenceBitmapPath?.let {
+            userBitmapPath?.let { params.add("${Screen.Results.USER_BITMAP_PATH}=${Uri.encode(it)}") }
+            referenceBitmapPath?.let {
                 params.add("${Screen.Results.REFERENCE_BITMAP_PATH}=${Uri.encode(it)}")
             }
             if (params.isNotEmpty()) {

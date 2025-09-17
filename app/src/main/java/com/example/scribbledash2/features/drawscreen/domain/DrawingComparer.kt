@@ -1,6 +1,5 @@
 package com.example.scribbledash2.features.drawscreen.domain
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -15,9 +14,6 @@ import androidx.compose.ui.graphics.asAndroidPath
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
-import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.File
-import java.io.FileOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,9 +28,7 @@ typealias Difficulty = DifficultyOption
  * - Scoring the similarity while taking [DifficultyOption] into account
  */
 @Singleton
-class DrawingComparer @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
+class DrawingComparer @Inject constructor() {
 
     private data class NormalizedDrawingData(
         val userPaths: List<Path>,
@@ -74,9 +68,6 @@ class DrawingComparer @Inject constructor(
             normalized.referenceStrokeWidth
         )
 
-        val userBitmapPath = persistBitmap(userBitmap, prefix = "user")
-        val referenceBitmapPath = persistBitmap(referenceBitmap, prefix = "reference")
-
         val coverage = calculateCoverage(userBitmap, referenceBitmap)
         val penalty = calculateLengthPenalty(normalized.userPaths, normalized.referencePaths)
         // Both coverage and penalty are expressed as percentages in the 0–100 range.
@@ -91,13 +82,12 @@ class DrawingComparer @Inject constructor(
             else -> "Woohoo!"
         }
 
-        val result = ComparisonResult(
+        return ComparisonResult(
             score = finalScore.toInt(),
             rating = rating,
-            userBitmapPath = userBitmapPath,
-            referenceBitmapPath = referenceBitmapPath,
+            userBitmap = userBitmap,
+            referenceBitmap = referenceBitmap,
         )
-        return result
     }
 
     private fun normalizePaths(
@@ -210,27 +200,6 @@ class DrawingComparer @Inject constructor(
         }
 
         return bitmap
-    }
-
-    private fun persistBitmap(bitmap: Bitmap, prefix: String): String? {
-        val cacheDirectory = File(context.cacheDir, "comparison").apply {
-            if (!exists()) {
-                mkdirs()
-            }
-        }
-
-        return try {
-            val tempFile = File.createTempFile(prefix, ".png", cacheDirectory)
-            FileOutputStream(tempFile).use { outputStream ->
-                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)) {
-                    tempFile.delete()
-                    return null
-                }
-            }
-            tempFile.absolutePath
-        } catch (error: Exception) {
-            null
-        }
     }
 
     private fun calculateCoverage(userBitmap: Bitmap, referenceBitmap: Bitmap): Float {
