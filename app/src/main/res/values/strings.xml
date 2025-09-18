@@ -26,4 +26,9 @@
     <string name="stat_games_lost">Games Lost</string>
     <string name="stat_accuracy">Accuracy</string>
     <string name="results_accuracy">Accuracy: %1$d%%</string>
+
+    <plurals name="preview_countdown_seconds">
+        <item quantity="one">%d second left</item>
+        <item quantity="other">%d seconds left</item>
+    </plurals>
 </resources>
