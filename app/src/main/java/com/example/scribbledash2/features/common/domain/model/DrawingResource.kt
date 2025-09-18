@@ -37,7 +37,7 @@ data class DrawingResource(
         return getNormalizedPathsWithScale(canvasSize, strokeWidthOverride, extraInset).first
     }
 
-    private fun getNormalizedPathsWithScale(
+    internal fun getNormalizedPathsWithScale(
         canvasSize: Float,
         strokeWidthOverride: Float? = null,
         extraInset: Float = 0f
