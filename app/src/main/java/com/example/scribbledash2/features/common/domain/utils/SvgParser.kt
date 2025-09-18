@@ -48,6 +48,52 @@ class SvgParser {
                                 }
                             }
                         }
+                        "rect" -> {
+                            val x = parser.getAttributeValue(null, "x")?.toFloatOrNull() ?: 0f
+                            val y = parser.getAttributeValue(null, "y")?.toFloatOrNull() ?: 0f
+                            val width = parser.getAttributeValue(null, "width")?.toFloatOrNull()
+                            val height = parser.getAttributeValue(null, "height")?.toFloatOrNull()
+                            val stroke = parser.getAttributeValue(null, "stroke-width")?.toFloatOrNull()
+                            stroke?.let { strokeWidth = it }
+
+                            if (width != null && height != null && width > 0f && height > 0f) {
+                                val rawRx = parser.getAttributeValue(null, "rx")?.toFloatOrNull()
+                                val rawRy = parser.getAttributeValue(null, "ry")?.toFloatOrNull()
+
+                                val rx = when {
+                                    rawRx != null -> rawRx
+                                    rawRy != null -> rawRy
+                                    else -> null
+                                }
+                                val ry = when {
+                                    rawRy != null -> rawRy
+                                    rawRx != null -> rawRx
+                                    else -> null
+                                }
+
+                                val path = Path()
+                                val rect = RectF(x, y, x + width, y + height)
+
+                                if ((rx ?: 0f) > 0f || (ry ?: 0f) > 0f) {
+                                    val clampedRx = (rx ?: 0f).coerceAtLeast(0f).coerceAtMost(width / 2f)
+                                    val clampedRy = (ry ?: 0f).coerceAtLeast(0f).coerceAtMost(height / 2f)
+                                    path.addRoundRect(rect, clampedRx, clampedRy, Path.Direction.CW)
+                                } else {
+                                    path.apply {
+                                        moveTo(rect.left, rect.top)
+                                        lineTo(rect.right, rect.top)
+                                        lineTo(rect.right, rect.bottom)
+                                        lineTo(rect.left, rect.bottom)
+                                        close()
+                                    }
+                                }
+
+                                paths.add(path)
+                                val bounds = RectF()
+                                path.computeBounds(bounds, true)
+                                aggregateBounds.union(bounds)
+                            }
+                        }
                         "circle" -> {
                             val cx = parser.getAttributeValue(null, "cx")?.toFloatOrNull()
                             val cy = parser.getAttributeValue(null, "cy")?.toFloatOrNull()
