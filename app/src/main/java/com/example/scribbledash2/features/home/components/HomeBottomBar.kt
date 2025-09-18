@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import com.example.scribbledash2.R
 
 /**
- * Bottom navigation bar with Home and Secondary buttons
+ * Bottom navigation bar with Home and Statistics buttons
  */
 @Composable
 fun HomeBottomBar(
@@ -35,7 +35,7 @@ fun HomeBottomBar(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
-                    contentDescription = stringResource(R.string.secondary)
+                    contentDescription = stringResource(R.string.statistics)
                 )
             }
             IconButton(
