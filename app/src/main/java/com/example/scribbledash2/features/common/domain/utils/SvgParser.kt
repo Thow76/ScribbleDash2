@@ -152,6 +152,28 @@ class SvgParser {
                                 aggregateBounds.union(bounds)
                             }
                         }
+                        "polyline" -> {
+                            val pointsAttribute = parser.getAttributeValue(null, "points")
+                            val stroke = parser.getAttributeValue(null, "stroke-width")?.toFloatOrNull()
+                            stroke?.let { strokeWidth = it }
+
+                            val points = pointsAttribute?.let { parsePointsAttribute(it) }.orEmpty()
+                            if (points.size >= 2) {
+                                val firstPoint = points.first()
+                                val path = Path().apply {
+                                    moveTo(firstPoint.first, firstPoint.second)
+                                    for (index in 1 until points.size) {
+                                        val (x, y) = points[index]
+                                        lineTo(x, y)
+                                    }
+                                }
+
+                                paths.add(path)
+                                val bounds = RectF()
+                                path.computeBounds(bounds, true)
+                                aggregateBounds.union(bounds)
+                            }
+                        }
                         "line" -> {
                             val x1 = parser.getAttributeValue(null, "x1")?.toFloatOrNull()
                             val y1 = parser.getAttributeValue(null, "y1")?.toFloatOrNull()
