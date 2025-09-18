@@ -77,7 +77,7 @@ fun DrawScreen(
                 DrawScreenBottomBar(
                     canUndo = uiState.canUndo,
                     canRedo = uiState.canRedo,
-                    canClear = uiState.canClear,
+                    canSubmit = uiState.canSubmit,
                     onUndoClicked = {
                         viewModel.onEvent(DrawScreenEvent.UndoStroke)
                     },

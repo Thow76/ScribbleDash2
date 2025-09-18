@@ -1,5 +1,6 @@
 package com.example.scribbledash2.features.drawscreen.presentation
 
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,7 +32,7 @@ class DrawScreenTest {
         val uiState = DrawScreenUiState(
             strokes = listOf(DrawingStroke())
         )
-        assertTrue(uiState.canClear)
+        assertTrue(uiState.canSubmit)
         val uiStateFlow = MutableStateFlow(uiState)
         val navigationFlow = MutableSharedFlow<DrawScreenNavigationEvent>()
         whenever(viewModel.uiState).thenReturn(uiStateFlow)
@@ -51,5 +52,28 @@ class DrawScreenTest {
         composeTestRule.onNodeWithText("Done").performClick()
 
         verify(viewModel).handleSubmitDrawing()
+    }
+
+    @Test
+    fun drawScreen_doneButtonDisabledWhenNoStrokes() {
+        val viewModel: DrawScreenViewModel = mock()
+        val uiState = DrawScreenUiState()
+        val uiStateFlow = MutableStateFlow(uiState)
+        val navigationFlow = MutableSharedFlow<DrawScreenNavigationEvent>()
+        whenever(viewModel.uiState).thenReturn(uiStateFlow)
+        whenever(viewModel.navigation).thenReturn(navigationFlow)
+        doNothing().whenever(viewModel).initialize(any())
+
+        composeTestRule.setContent {
+            ScribbleDash2Theme {
+                DrawScreen(
+                    difficulty = "beginner",
+                    navController = rememberNavController(),
+                    viewModel = viewModel
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Done").assertIsNotEnabled()
     }
 }
