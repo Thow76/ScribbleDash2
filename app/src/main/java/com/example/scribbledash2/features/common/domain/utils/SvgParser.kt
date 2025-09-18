@@ -129,6 +129,29 @@ class SvgParser {
                                 aggregateBounds.union(bounds)
                             }
                         }
+                        "polygon" -> {
+                            val pointsAttribute = parser.getAttributeValue(null, "points")
+                            val stroke = parser.getAttributeValue(null, "stroke-width")?.toFloatOrNull()
+                            stroke?.let { strokeWidth = it }
+
+                            val points = pointsAttribute?.let { parsePointsAttribute(it) }.orEmpty()
+                            if (points.size >= 2) {
+                                val firstPoint = points.first()
+                                val path = Path().apply {
+                                    moveTo(firstPoint.first, firstPoint.second)
+                                    for (index in 1 until points.size) {
+                                        val (x, y) = points[index]
+                                        lineTo(x, y)
+                                    }
+                                    close()
+                                }
+
+                                paths.add(path)
+                                val bounds = RectF()
+                                path.computeBounds(bounds, true)
+                                aggregateBounds.union(bounds)
+                            }
+                        }
                         "line" -> {
                             val x1 = parser.getAttributeValue(null, "x1")?.toFloatOrNull()
                             val y1 = parser.getAttributeValue(null, "y1")?.toFloatOrNull()
@@ -174,6 +197,23 @@ class SvgParser {
         PathParser.createPathFromPathData(pathData)
     } catch (_: Exception) {
         null
+    }
+
+    private fun parsePointsAttribute(pointsString: String): List<Pair<Float, Float>> {
+        val tokens = pointsString.trim().split(Regex("[,\\s]+")).filter { it.isNotBlank() }
+        return tokens.chunked(2).mapNotNull { values ->
+            if (values.size == 2) {
+                val x = values[0].toFloatOrNull()
+                val y = values[1].toFloatOrNull()
+                if (x != null && y != null) {
+                    x to y
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+        }
     }
 
     companion object {
