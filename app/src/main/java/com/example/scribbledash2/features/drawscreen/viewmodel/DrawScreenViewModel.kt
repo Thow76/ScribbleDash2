@@ -48,8 +48,6 @@ class DrawScreenViewModel @Inject constructor(
     val navigation: SharedFlow<DrawScreenNavigationEvent> = _navigation.asSharedFlow()
 
     companion object {
-        private const val MAX_UNDO_STROKES = 5
-        private const val MAX_REDO_STROKES = 5
         private const val DEFAULT_CANVAS_SIZE = 256f
         private const val CACHE_DIRECTORY = "comparison"
     }
@@ -173,8 +171,8 @@ class DrawScreenViewModel @Inject constructor(
         val currentState = _uiState.value
         val currentStroke = currentState.currentStroke ?: return
 
-        // Add completed stroke to strokes list (maintain FIFO with max 5)
-        val newStrokes = (currentState.strokes + currentStroke).takeLast(MAX_UNDO_STROKES)
+        // Add completed stroke to strokes list preserving the full history
+        val newStrokes = currentState.strokes + currentStroke
 
         _uiState.value = currentState.copy(
             strokes = newStrokes,
@@ -189,8 +187,8 @@ class DrawScreenViewModel @Inject constructor(
         val lastStroke = currentState.strokes.last()
         val newStrokes = currentState.strokes.dropLast(1)
 
-        // Add to redo stack (maintain max 5)
-        val newRedoStack = (listOf(lastStroke) + currentState.redoStack).take(MAX_REDO_STROKES)
+        // Add to redo stack while preserving the full history
+        val newRedoStack = listOf(lastStroke) + currentState.redoStack
 
         _uiState.value = currentState.copy(
             strokes = newStrokes,
