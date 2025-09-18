@@ -31,7 +31,6 @@ data class DrawScreenUiState(
     // Derived properties for button states
     val canUndo: Boolean get() = strokes.isNotEmpty()
     val canRedo: Boolean get() = redoStack.isNotEmpty()
-    val canClear: Boolean get() = strokes.isNotEmpty() || currentStroke != null
     val canSubmit: Boolean get() = strokes.isNotEmpty() && !isSubmitting
     val isDrawing: Boolean get() = phase == DrawPhase.DRAW
 

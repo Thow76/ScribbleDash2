@@ -27,7 +27,7 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
  *
  * @param canUndo Whether the undo button should be enabled
  * @param canRedo Whether the redo button should be enabled
- * @param canClear Whether the done button should be enabled
+ * @param canSubmit Whether the done button should be enabled
  * @param onUndoClicked Callback invoked when the Undo button is clicked
  * @param onRedoClicked Callback invoked when the Redo button is clicked
  * @param onDone Callback invoked when the Done button is clicked
@@ -37,7 +37,7 @@ import com.example.scribbledash2.ui.theme.ScribbleDash2Theme
 fun DrawScreenBottomBar(
     canUndo: Boolean,
     canRedo: Boolean,
-    canClear: Boolean,
+    canSubmit: Boolean,
     onUndoClicked: () -> Unit,
     onRedoClicked: () -> Unit,
     onDone: () -> Unit,
@@ -100,7 +100,7 @@ fun DrawScreenBottomBar(
             // Done button
             Button(
                 onClick = onDone,
-                enabled = canClear,
+                enabled = canSubmit,
                 modifier = Modifier.weight(1f)
             ) {
                 Icon(
@@ -124,10 +124,25 @@ fun DrawScreenBottomBarPreview() {
         DrawScreenBottomBar(
             canUndo = true,
             canRedo = false,
-            canClear = true,
+            canSubmit = true,
             onUndoClicked = {},
             onRedoClicked = {},
-            onDone = {}
+            onDone = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun DrawScreenBottomBarDisabledPreview() {
+    ScribbleDash2Theme {
+        DrawScreenBottomBar(
+            canUndo = false,
+            canRedo = false,
+            canSubmit = false,
+            onUndoClicked = {},
+            onRedoClicked = {},
+            onDone = {},
         )
     }
 }
