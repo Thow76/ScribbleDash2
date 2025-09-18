@@ -135,17 +135,7 @@ class SvgParser {
                             stroke?.let { strokeWidth = it }
 
                             val points = pointsAttribute?.let { parsePointsAttribute(it) }.orEmpty()
-                            if (points.size >= 2) {
-                                val firstPoint = points.first()
-                                val path = Path().apply {
-                                    moveTo(firstPoint.first, firstPoint.second)
-                                    for (index in 1 until points.size) {
-                                        val (x, y) = points[index]
-                                        lineTo(x, y)
-                                    }
-                                    close()
-                                }
-
+                            createPathFromPoints(points, closePath = true)?.let { path ->
                                 paths.add(path)
                                 val bounds = RectF()
                                 path.computeBounds(bounds, true)
@@ -158,16 +148,7 @@ class SvgParser {
                             stroke?.let { strokeWidth = it }
 
                             val points = pointsAttribute?.let { parsePointsAttribute(it) }.orEmpty()
-                            if (points.size >= 2) {
-                                val firstPoint = points.first()
-                                val path = Path().apply {
-                                    moveTo(firstPoint.first, firstPoint.second)
-                                    for (index in 1 until points.size) {
-                                        val (x, y) = points[index]
-                                        lineTo(x, y)
-                                    }
-                                }
-
+                            createPathFromPoints(points, closePath = false)?.let { path ->
                                 paths.add(path)
                                 val bounds = RectF()
                                 path.computeBounds(bounds, true)
@@ -221,6 +202,9 @@ class SvgParser {
         null
     }
 
+    /**
+     * Parse the SVG `points` attribute into a list of coordinate pairs.
+     */
     private fun parsePointsAttribute(pointsString: String): List<Pair<Float, Float>> {
         val tokens = pointsString.trim().split(Regex("[,\\s]+")).filter { it.isNotBlank() }
         return tokens.chunked(2).mapNotNull { values ->
@@ -236,6 +220,28 @@ class SvgParser {
                 null
             }
         }
+    }
+
+    /**
+     * Build a [Path] from the provided [points], optionally closing the path to form a polygon.
+     */
+    private fun createPathFromPoints(
+        points: List<Pair<Float, Float>>,
+        closePath: Boolean
+    ): Path? {
+        if (points.size < 2) return null
+
+        val path = Path()
+        val (startX, startY) = points.first()
+        path.moveTo(startX, startY)
+        for (index in 1 until points.size) {
+            val (x, y) = points[index]
+            path.lineTo(x, y)
+        }
+        if (closePath) {
+            path.close()
+        }
+        return path
     }
 
     companion object {
