@@ -23,10 +23,10 @@ class StringResourcesTest {
     }
 
     @Test
-    fun secondaryLabel_isCorrect() {
-        val expected = "Secondary"
-        val actual = context.getString(R.string.secondary)
-        assertEquals("secondary should match", expected, actual)
+    fun statisticsLabel_isCorrect() {
+        val expected = "Statistics"
+        val actual = context.getString(R.string.statistics)
+        assertEquals("statistics should match", expected, actual)
     }
 
     @Test

@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">ScribbleDash2</string>
-    <string name="secondary">Secondary</string>
     <string name="game_mode_one_round_wonder_name">One Round Wonder</string>
     <string name="game_mode_one_round_wonder_description">Quick, single round drawing</string>
     <string name="home">Home</string>
