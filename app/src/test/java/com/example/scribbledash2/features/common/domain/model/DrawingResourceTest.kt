@@ -107,6 +107,51 @@ class DrawingResourceTest {
     }
 
     @Test
+    fun `getNormalizedPathsWithScale reports expected scale`() {
+        // Given
+        val strokeWidth = 10f
+        val extraInset = 5f
+        val canvasSize = 200f
+        val resource = createTestDrawingResource(strokeWidth = strokeWidth)
+
+        val helperMethod = DrawingResource::class.java.getDeclaredMethod(
+            "getNormalizedPathsWithScale",
+            Float::class.javaPrimitiveType!!,
+            java.lang.Float::class.java,
+            Float::class.javaPrimitiveType!!
+        ).apply {
+            isAccessible = true
+        }
+
+        // When
+        val result = helperMethod.invoke(resource, canvasSize, strokeWidth, extraInset) as Pair<*, *>
+        val normalizedPaths = result.first as List<*>
+        val scale = result.second as Float
+
+        // Then
+        val insetAmount = (strokeWidth / 2f) + extraInset
+        val expectedBounds = RectF(resource.originalBounds).apply {
+            inset(insetAmount, insetAmount)
+        }
+        val expectedScaleX = canvasSize / expectedBounds.width()
+        val expectedScaleY = canvasSize / expectedBounds.height()
+        val expectedScale = minOf(expectedScaleX, expectedScaleY)
+
+        assertEquals("Scale factor should match expected value", expectedScale, scale, 0.0001f)
+
+        val publicPaths = resource.getNormalizedPaths(canvasSize, strokeWidth, extraInset)
+        assertEquals("Helper should return same number of paths as public API", publicPaths.size, normalizedPaths.size)
+
+        val helperBounds = RectF().apply { (normalizedPaths[0] as Path).computeBounds(this, true) }
+        val publicBounds = RectF().apply { publicPaths[0].computeBounds(this, true) }
+
+        assertEquals(publicBounds.left, helperBounds.left, 0.001f)
+        assertEquals(publicBounds.top, helperBounds.top, 0.001f)
+        assertEquals(publicBounds.right, helperBounds.right, 0.001f)
+        assertEquals(publicBounds.bottom, helperBounds.bottom, 0.001f)
+    }
+
+    @Test
     fun `getNormalizedPaths handles zero extra inset`() {
         // Given
         val resource = createTestDrawingResource()

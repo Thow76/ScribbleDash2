@@ -34,7 +34,17 @@ data class DrawingResource(
         strokeWidthOverride: Float? = null,
         extraInset: Float = 0f
     ): List<Path> {
-        if (paths.isEmpty()) return emptyList()
+        return getNormalizedPathsWithScale(canvasSize, strokeWidthOverride, extraInset).first
+    }
+
+    private fun getNormalizedPathsWithScale(
+        canvasSize: Float,
+        strokeWidthOverride: Float? = null,
+        extraInset: Float = 0f
+    ): Pair<List<Path>, Float> {
+        if (paths.isEmpty()) {
+            return emptyList<Path>() to 1f
+        }
 
         // Use original bounds if available, otherwise recompute
         val bounds = RectF(originalBounds)
@@ -77,7 +87,7 @@ data class DrawingResource(
             normalizedPaths.add(normalizedPath)
         }
 
-        return normalizedPaths
+        return normalizedPaths to scale
     }
 
     /**
