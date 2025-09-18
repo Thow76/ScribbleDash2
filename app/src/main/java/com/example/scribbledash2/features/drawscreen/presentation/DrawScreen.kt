@@ -54,8 +54,8 @@ fun DrawScreen(
                         navController.navigateToResults(
                             score = result.score,
                             rating = result.rating,
-                            userBitmapPath = userBitmapPath,
-                            referenceBitmapPath = referenceBitmapPath,
+                            userBitmapPath = result.userBitmapPath,
+                            referenceBitmapPath = result.referenceBitmapPath,
                         )
                     }
                 }

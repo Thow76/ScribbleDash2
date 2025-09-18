@@ -15,4 +15,6 @@ data class ComparisonResult(
     val rating: String,
     val userBitmap: Bitmap? = null,
     val referenceBitmap: Bitmap? = null,
+    val userBitmapPath: String? = null,
+    val referenceBitmapPath: String? = null,
 )

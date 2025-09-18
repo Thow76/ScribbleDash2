@@ -243,11 +243,13 @@ class DrawScreenViewModel @Inject constructor(
                 val referenceBitmapPath = comparison.referenceBitmap?.let {
                     persistBitmap(it, prefix = "reference")
                 }
+                val resultWithPaths = comparison.copy(
+                    userBitmapPath = userBitmapPath,
+                    referenceBitmapPath = referenceBitmapPath,
+                )
                 _navigation.emit(
                     DrawScreenNavigationEvent.NavigateToResults(
-                        result = comparison,
-                        userBitmapPath = userBitmapPath,
-                        referenceBitmapPath = referenceBitmapPath
+                        result = resultWithPaths,
                     )
                 )
                 _uiState.value = _uiState.value.copy(

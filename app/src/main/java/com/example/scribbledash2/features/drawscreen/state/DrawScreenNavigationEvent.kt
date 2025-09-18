@@ -8,7 +8,5 @@ import com.example.scribbledash2.features.drawscreen.domain.ComparisonResult
 sealed class DrawScreenNavigationEvent {
     data class NavigateToResults(
         val result: ComparisonResult,
-        val userBitmapPath: String?,
-        val referenceBitmapPath: String?,
     ) : DrawScreenNavigationEvent()
 }
