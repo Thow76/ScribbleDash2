@@ -34,8 +34,8 @@ class DrawingComparer @Inject constructor() {
     private data class NormalizedDrawingData(
         val userPaths: List<Path>,
         val referencePaths: List<Path>,
-        val userStrokeWidth: Float,
-        val referenceStrokeWidth: Float
+        val normalizedUserStrokeWidth: Float,
+        val normalizedReferenceStrokeWidth: Float
     )
 
     /**
@@ -61,12 +61,12 @@ class DrawingComparer @Inject constructor() {
         val userBitmap = renderToBitmap(
             normalized.userPaths,
             canvas,
-            normalized.userStrokeWidth
+            normalized.normalizedUserStrokeWidth
         )
         val scoringReferenceBitmap = renderToBitmap(
             normalized.referencePaths,
             canvas,
-            normalized.referenceStrokeWidth
+            normalized.normalizedReferenceStrokeWidth
         )
 
         val coverage = calculateCoverage(userBitmap, scoringReferenceBitmap)
@@ -101,15 +101,15 @@ class DrawingComparer @Inject constructor() {
         val fallbackStrokeWidth = resource.strokeWidth.takeIf { it > 0f } ?: 1f
         if (userStrokes.isEmpty()) {
             val referenceStrokeWidth = difficulty.calculateAdjustedStrokeWidth(fallbackStrokeWidth)
-            val refs = resource.getNormalizedPaths(
+            val (referencePaths, resourceScale) = resource.getNormalizedPathsWithScale(
                 canvasDim,
                 referenceStrokeWidth
             )
             return NormalizedDrawingData(
                 emptyList(),
-                refs,
-                0f,
-                referenceStrokeWidth
+                referencePaths,
+                0f * resourceScale,
+                referenceStrokeWidth * resourceScale
             )
         }
 
@@ -146,11 +146,11 @@ class DrawingComparer @Inject constructor() {
         }
 
         val maxInsetDimension = maxOf(insetBounds.width(), insetBounds.height()).takeIf { it > 0f } ?: 1f
-        val scale = if (canvasDim <= 0f) 1f else canvasDim / maxInsetDimension
+        val userScale = if (canvasDim <= 0f) 1f else canvasDim / maxInsetDimension
 
         val matrix = Matrix().apply {
             postTranslate(-insetBounds.left, -insetBounds.top)
-            postScale(scale, scale)
+            postScale(userScale, userScale)
         }
 
         // Apply transformations to produce normalized user paths
@@ -162,7 +162,7 @@ class DrawingComparer @Inject constructor() {
 
         // Normalize reference paths using same canvas dimension and stroke width
         val referenceStrokeWidth = difficulty.calculateAdjustedStrokeWidth(userStrokeWidth)
-        val referencePaths = resource.getNormalizedPaths(
+        val (referencePaths, resourceScale) = resource.getNormalizedPathsWithScale(
             canvasDim,
             referenceStrokeWidth
         )
@@ -170,8 +170,8 @@ class DrawingComparer @Inject constructor() {
         return NormalizedDrawingData(
             normalizedUserPaths,
             referencePaths,
-            userStrokeWidth,
-            referenceStrokeWidth
+            userStrokeWidth * userScale,
+            referenceStrokeWidth * resourceScale
         )
     }
 
