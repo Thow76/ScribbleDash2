@@ -80,17 +80,11 @@ class DrawingComparer @Inject constructor() {
         // Both coverage and penalty are expressed as percentages in the 0–100 range.
         val rawScore = coverage - penalty
         val finalScore = rawScore.coerceIn(0f, 100f)
-
-        val rating = when (finalScore) {
-            in 0f..<20f -> "Oops"
-            in 20f..<40f -> "Meh"
-            in 40f..<60f -> "Good"
-            in 60f..<80f -> "Great"
-            else -> "Woohoo!"
-        }
+        val roundedScore = finalScore.toInt()
+        val rating = ScoreRatingMapper.labelForScore(roundedScore)
 
         return ComparisonResult(
-            score = finalScore.toInt(),
+            score = roundedScore,
             rating = rating,
             userBitmap = userBitmap,
             referenceBitmap = displayReferenceBitmap,
@@ -251,5 +245,26 @@ class DrawingComparer @Inject constructor() {
         val ratio = userLength / referenceLength
         val penalty = if (ratio < 0.7f) 100f - (ratio * 100f) else 0f
         return penalty
+    }
+}
+
+internal data class ScoreRatingBand(
+    val range: IntRange,
+    val label: String,
+)
+
+internal object ScoreRatingMapper {
+    val bands: List<ScoreRatingBand> = listOf(
+        ScoreRatingBand(0..39, "Oops"),
+        ScoreRatingBand(40..69, "Meh"),
+        ScoreRatingBand(70..79, "Good"),
+        ScoreRatingBand(80..89, "Great"),
+        ScoreRatingBand(90..100, "Woohoo!"),
+    )
+
+    fun labelForScore(score: Int): String {
+        val normalizedScore = score.coerceIn(0, 100)
+        return bands.firstOrNull { normalizedScore in it.range }?.label
+            ?: bands.last().label
     }
 }
