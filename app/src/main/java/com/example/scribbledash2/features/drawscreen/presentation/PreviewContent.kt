@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.scribbledash2.R
@@ -64,7 +65,13 @@ fun PreviewContent(
                 )
             }
         }
-        Text(text = "${countdown} seconds left")
+        Text(
+            text = pluralStringResource(
+                id = R.plurals.preview_countdown_seconds,
+                count = countdown,
+                countdown
+            )
+        )
     }
 }
 
@@ -75,6 +82,17 @@ fun PreviewContentPreview() {
         PreviewContent(
             reference = ImageBitmap.imageResource(id = R.drawable.ic_launcher_foreground),
             countdown = 3
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PreviewContentSingleSecondPreview() {
+    ScribbleDash2Theme {
+        PreviewContent(
+            reference = ImageBitmap.imageResource(id = R.drawable.ic_launcher_foreground),
+            countdown = 1
         )
     }
 }
