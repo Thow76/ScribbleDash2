@@ -29,7 +29,7 @@ typealias Difficulty = DifficultyOption
  * - Scoring the similarity while taking [DifficultyOption] into account
  */
 @Singleton
-class DrawingComparer @Inject constructor() {
+open class DrawingComparer @Inject constructor() {
 
     private data class NormalizedDrawingData(
         val userPaths: List<Path>,
@@ -175,10 +175,10 @@ class DrawingComparer @Inject constructor() {
         )
     }
 
-    private fun renderToBitmap(
+    protected open fun renderToBitmap(
         paths: List<Path>,
         canvasSize: Size,
-        strokeWidth: Float
+        normalizedStrokeWidth: Float
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(
             canvasSize.width.toInt(),
@@ -193,7 +193,7 @@ class DrawingComparer @Inject constructor() {
             isAntiAlias = true
             style = Paint.Style.STROKE
             color = Color.BLACK
-            this.strokeWidth = strokeWidth.coerceAtLeast(1f)
+            this.strokeWidth = normalizedStrokeWidth.coerceAtLeast(1f)
         }
 
         for (path in paths) {
