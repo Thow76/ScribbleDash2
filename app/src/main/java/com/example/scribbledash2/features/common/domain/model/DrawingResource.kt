@@ -60,14 +60,22 @@ data class DrawingResource(
         }
 
         val strokeForInset = strokeWidthOverride ?: strokeWidth
-        val inset = (strokeForInset / 2f) + extraInset
+        val requestedInset = (strokeForInset / 2f) + extraInset
+
+        val sourceBounds = if (originalBounds.isEmpty) bounds else originalBounds
+        val originalWidth = sourceBounds.width()
+        val originalHeight = sourceBounds.height()
+        val maxInsetX = (originalWidth / 2f).coerceAtLeast(0f)
+        val maxInsetY = (originalHeight / 2f).coerceAtLeast(0f)
+        val insetX = requestedInset.coerceAtMost(maxInsetX)
+        val insetY = requestedInset.coerceAtMost(maxInsetY)
 
         // Create inset bounds
         val insetBounds = RectF(
-            bounds.left + inset,
-            bounds.top + inset,
-            bounds.right - inset,
-            bounds.bottom - inset
+            bounds.left + insetX,
+            bounds.top + insetY,
+            bounds.right - insetX,
+            bounds.bottom - insetY
         )
 
         // Calculate scale factor while preserving aspect ratio
