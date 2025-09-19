@@ -124,9 +124,10 @@ class DrawingResourceTest {
         }
 
         // When
-        val result = helperMethod.invoke(resource, canvasSize, strokeWidth, extraInset) as Pair<*, *>
-        val normalizedPaths = result.first as List<*>
-        val scale = result.second as Float
+        val result = helperMethod.invoke(resource, canvasSize, strokeWidth, extraInset)
+            as DrawingResource.NormalizedPaths
+        val normalizedPaths = result.paths
+        val scale = result.scale
 
         // Then
         val requestedInset = (strokeWidth / 2f) + extraInset
@@ -148,7 +149,7 @@ class DrawingResourceTest {
         val publicPaths = resource.getNormalizedPaths(canvasSize, strokeWidth, extraInset)
         assertEquals("Helper should return same number of paths as public API", publicPaths.size, normalizedPaths.size)
 
-        val helperBounds = RectF().apply { (normalizedPaths[0] as Path).computeBounds(this, true) }
+        val helperBounds = RectF().apply { (normalizedPaths[0]).computeBounds(this, true) }
         val publicBounds = RectF().apply { publicPaths[0].computeBounds(this, true) }
 
         assertEquals(publicBounds.left, helperBounds.left, 0.001f)
@@ -190,10 +191,10 @@ class DrawingResourceTest {
         }
 
         // When
-        val result = helperMethod.invoke(resource, canvasSize, strokeWidthOverride, extraInset) as Pair<*, *>
-        @Suppress("UNCHECKED_CAST")
-        val normalizedPaths = result.first as List<Path>
-        val scale = result.second as Float
+        val result = helperMethod.invoke(resource, canvasSize, strokeWidthOverride, extraInset)
+            as DrawingResource.NormalizedPaths
+        val normalizedPaths = result.paths
+        val scale = result.scale
 
         // Then
         assertTrue("Scale should be non-negative", scale >= 0f)
