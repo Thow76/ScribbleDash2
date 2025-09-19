@@ -1,9 +1,9 @@
 package com.example.scribbledash2.features.common.domain.model
 
-import android.graphics.Path
-import android.graphics.RectF
 import android.graphics.Matrix
+import android.graphics.Path
 import android.graphics.PathMeasure
+import android.graphics.RectF
 
 /**
  * Represents a drawing resource loaded from SVG assets for the comparison algorithm.
@@ -34,16 +34,21 @@ data class DrawingResource(
         strokeWidthOverride: Float? = null,
         extraInset: Float = 0f
     ): List<Path> {
-        return getNormalizedPathsWithScale(canvasSize, strokeWidthOverride, extraInset).first
+        return getNormalizedPathsWithScale(canvasSize, strokeWidthOverride, extraInset).paths
     }
+
+    internal data class NormalizedPaths(
+        val paths: List<Path>,
+        val scale: Float,
+    )
 
     internal fun getNormalizedPathsWithScale(
         canvasSize: Float,
         strokeWidthOverride: Float? = null,
         extraInset: Float = 0f
-    ): Pair<List<Path>, Float> {
+    ): NormalizedPaths {
         if (paths.isEmpty()) {
-            return emptyList<Path>() to 1f
+            return NormalizedPaths(emptyList(), 1f)
         }
 
         // Use original bounds if available, otherwise recompute
@@ -95,7 +100,7 @@ data class DrawingResource(
                 translatedPaths.add(translatedPath)
             }
 
-            return translatedPaths to 1f
+            return NormalizedPaths(translatedPaths, 1f)
         }
 
         // Calculate scale factor while preserving aspect ratio
@@ -115,7 +120,7 @@ data class DrawingResource(
             normalizedPaths.add(normalizedPath)
         }
 
-        return normalizedPaths to scale
+        return NormalizedPaths(normalizedPaths, scale)
     }
 
     /**

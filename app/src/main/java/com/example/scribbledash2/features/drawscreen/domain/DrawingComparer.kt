@@ -34,8 +34,10 @@ open class DrawingComparer @Inject constructor() {
     private data class NormalizedDrawingData(
         val userPaths: List<Path>,
         val referencePaths: List<Path>,
-        val normalizedUserStrokeWidth: Float,
-        val normalizedReferenceStrokeWidth: Float
+        val userScaledStrokeWidthPx: Float,
+        val referenceScaledStrokeWidthPx: Float,
+        val userScale: Float,
+        val referenceScale: Float,
     )
 
     /**
@@ -61,12 +63,12 @@ open class DrawingComparer @Inject constructor() {
         val userBitmap = renderToBitmap(
             normalized.userPaths,
             canvas,
-            normalized.normalizedUserStrokeWidth
+            normalized.userScaledStrokeWidthPx
         )
         val scoringReferenceBitmap = renderToBitmap(
             normalized.referencePaths,
             canvas,
-            normalized.normalizedReferenceStrokeWidth
+            normalized.referenceScaledStrokeWidthPx
         )
 
         val coverage = calculateCoverage(userBitmap, scoringReferenceBitmap)
@@ -101,15 +103,17 @@ open class DrawingComparer @Inject constructor() {
         val fallbackStrokeWidth = resource.strokeWidth.takeIf { it > 0f } ?: 1f
         if (userStrokes.isEmpty()) {
             val referenceStrokeWidth = difficulty.calculateAdjustedStrokeWidth(fallbackStrokeWidth)
-            val (referencePaths, resourceScale) = resource.getNormalizedPathsWithScale(
+            val referenceNormalization = resource.getNormalizedPathsWithScale(
                 canvasDim,
                 referenceStrokeWidth
             )
             return NormalizedDrawingData(
                 emptyList(),
-                referencePaths,
-                0f * resourceScale,
-                referenceStrokeWidth * resourceScale
+                referenceNormalization.paths,
+                0f,
+                referenceStrokeWidth * referenceNormalization.scale,
+                userScale = 1f,
+                referenceScale = referenceNormalization.scale,
             )
         }
 
@@ -162,23 +166,25 @@ open class DrawingComparer @Inject constructor() {
 
         // Normalize reference paths using same canvas dimension and stroke width
         val referenceStrokeWidth = difficulty.calculateAdjustedStrokeWidth(userStrokeWidth)
-        val (referencePaths, resourceScale) = resource.getNormalizedPathsWithScale(
+        val referenceNormalization = resource.getNormalizedPathsWithScale(
             canvasDim,
             referenceStrokeWidth
         )
 
         return NormalizedDrawingData(
             normalizedUserPaths,
-            referencePaths,
+            referenceNormalization.paths,
             userStrokeWidth * userScale,
-            referenceStrokeWidth * resourceScale
+            referenceStrokeWidth * referenceNormalization.scale,
+            userScale = userScale,
+            referenceScale = referenceNormalization.scale,
         )
     }
 
     protected open fun renderToBitmap(
         paths: List<Path>,
         canvasSize: Size,
-        normalizedStrokeWidth: Float
+        scaledStrokeWidthPx: Float
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(
             canvasSize.width.toInt(),
@@ -193,7 +199,7 @@ open class DrawingComparer @Inject constructor() {
             isAntiAlias = true
             style = Paint.Style.STROKE
             color = Color.BLACK
-            this.strokeWidth = normalizedStrokeWidth.coerceAtLeast(1f)
+            this.strokeWidth = scaledStrokeWidthPx.coerceAtLeast(1f)
         }
 
         for (path in paths) {

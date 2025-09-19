@@ -23,10 +23,10 @@ class DrawingComparerNormalizationTest {
         override fun renderToBitmap(
             paths: List<AndroidPath>,
             canvasSize: Size,
-            normalizedStrokeWidth: Float
+            scaledStrokeWidthPx: Float
         ): Bitmap {
-            capturedStrokeWidths += normalizedStrokeWidth
-            return super.renderToBitmap(paths, canvasSize, normalizedStrokeWidth)
+            capturedStrokeWidths += scaledStrokeWidthPx
+            return super.renderToBitmap(paths, canvasSize, scaledStrokeWidthPx)
         }
     }
 
@@ -76,6 +76,18 @@ class DrawingComparerNormalizationTest {
         assertTrue(comparer.capturedStrokeWidths[0] >= 1f)
         assertTrue(comparer.capturedStrokeWidths[1] >= 1f)
 
+        // The normalized stroke width should incorporate the scale reported by normalization.
+        val (userScale, referenceScale) = extractNormalizationScales(
+            comparer,
+            userStrokes,
+            resource,
+            difficulty,
+            canvasSize
+        )
+        assertEquals(userStrokes.first().strokeWidth * userScale, expectedUserWidth, 0.0001f)
+        val referenceStrokeWidth = difficulty.calculateAdjustedStrokeWidth(userStrokes.first().strokeWidth)
+        assertEquals(referenceStrokeWidth * referenceScale, expectedReferenceWidth, 0.0001f)
+
         result.userBitmap?.recycle()
         result.referenceBitmap?.recycle()
     }
@@ -103,15 +115,50 @@ class DrawingComparerNormalizationTest {
             Size(canvasSize, canvasSize)
         )
 
-        val userField = normalized.javaClass.getDeclaredField("normalizedUserStrokeWidth").apply {
+        val userField = normalized.javaClass.getDeclaredField("userScaledStrokeWidthPx").apply {
             isAccessible = true
         }
-        val referenceField = normalized.javaClass.getDeclaredField("normalizedReferenceStrokeWidth").apply {
+        val referenceField = normalized.javaClass.getDeclaredField("referenceScaledStrokeWidthPx").apply {
             isAccessible = true
         }
 
         val userWidth = userField.get(normalized) as Float
         val referenceWidth = referenceField.get(normalized) as Float
         return userWidth to referenceWidth
+    }
+
+    private fun extractNormalizationScales(
+        comparer: DrawingComparer,
+        userStrokes: List<DrawingStroke>,
+        resource: DrawingResource,
+        difficulty: DifficultyOption,
+        canvasSize: Float
+    ): Pair<Float, Float> {
+        val method = DrawingComparer::class.java.getDeclaredMethod(
+            "normalizePaths",
+            List::class.java,
+            DrawingResource::class.java,
+            DifficultyOption::class.java,
+            Size::class.java
+        )
+        method.isAccessible = true
+        val normalized = method.invoke(
+            comparer,
+            userStrokes,
+            resource,
+            difficulty,
+            Size(canvasSize, canvasSize)
+        )
+
+        val userScaleField = normalized.javaClass.getDeclaredField("userScale").apply {
+            isAccessible = true
+        }
+        val referenceScaleField = normalized.javaClass.getDeclaredField("referenceScale").apply {
+            isAccessible = true
+        }
+
+        val userScale = userScaleField.get(normalized) as Float
+        val referenceScale = referenceScaleField.get(normalized) as Float
+        return userScale to referenceScale
     }
 }
