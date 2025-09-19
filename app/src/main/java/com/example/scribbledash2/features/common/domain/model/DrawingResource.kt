@@ -67,16 +67,17 @@ data class DrawingResource(
         val originalHeight = sourceBounds.height()
         val maxInsetX = (originalWidth / 2f).coerceAtLeast(0f)
         val maxInsetY = (originalHeight / 2f).coerceAtLeast(0f)
-        val insetX = requestedInset.coerceAtMost(maxInsetX)
-        val insetY = requestedInset.coerceAtMost(maxInsetY)
+        val clampedInsetX = requestedInset.coerceAtMost(maxInsetX)
+        val clampedInsetY = requestedInset.coerceAtMost(maxInsetY)
 
-        // Create inset bounds
-        val insetBounds = RectF(
-            bounds.left + insetX,
-            bounds.top + insetY,
-            bounds.right - insetX,
-            bounds.bottom - insetY
-        )
+        // Create inset bounds using clamped inset values
+        val insetBounds = RectF(bounds).apply {
+            inset(clampedInsetX, clampedInsetY)
+        }
+
+        if (insetBounds.width() <= 0f || insetBounds.height() <= 0f) {
+            return paths to 1f
+        }
 
         // Calculate scale factor while preserving aspect ratio
         val scaleX = canvasSize / insetBounds.width()
