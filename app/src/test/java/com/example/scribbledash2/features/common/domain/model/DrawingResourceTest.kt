@@ -129,9 +129,15 @@ class DrawingResourceTest {
         val scale = result.second as Float
 
         // Then
-        val insetAmount = (strokeWidth / 2f) + extraInset
+        val requestedInset = (strokeWidth / 2f) + extraInset
+        val maxInset = (resource.originalBounds.width() / 2f).coerceAtLeast(0f)
+        val expectedInset = if (requestedInset >= 0f) {
+            requestedInset
+        } else {
+            requestedInset.coerceAtLeast(-maxInset)
+        }
         val expectedBounds = RectF(resource.originalBounds).apply {
-            inset(insetAmount, insetAmount)
+            inset(-expectedInset, -expectedInset)
         }
         val expectedScaleX = canvasSize / expectedBounds.width()
         val expectedScaleY = canvasSize / expectedBounds.height()
@@ -149,6 +155,12 @@ class DrawingResourceTest {
         assertEquals(publicBounds.top, helperBounds.top, 0.001f)
         assertEquals(publicBounds.right, helperBounds.right, 0.001f)
         assertEquals(publicBounds.bottom, helperBounds.bottom, 0.001f)
+
+        val expectedMargin = expectedInset * expectedScale
+        assertEquals("Left margin should equal expanded inset scaled", expectedMargin, publicBounds.left, 0.001f)
+        assertEquals("Top margin should equal expanded inset scaled", expectedMargin, publicBounds.top, 0.001f)
+        assertEquals("Right margin should leave stroke envelope inside canvas", canvasSize - expectedMargin, publicBounds.right, 0.001f)
+        assertEquals("Bottom margin should leave stroke envelope inside canvas", canvasSize - expectedMargin, publicBounds.bottom, 0.001f)
     }
 
     @Test
@@ -194,30 +206,115 @@ class DrawingResourceTest {
         val requestedInset = (strokeWidthOverride / 2f) + extraInset
         val maxInsetX = (smallBounds.width() / 2f).coerceAtLeast(0f)
         val maxInsetY = (smallBounds.height() / 2f).coerceAtLeast(0f)
-        val expectedInsetX = requestedInset.coerceAtMost(maxInsetX)
-        val expectedInsetY = requestedInset.coerceAtMost(maxInsetY)
-        val expectedInsetBounds = RectF(smallBounds).apply {
-            inset(expectedInsetX, expectedInsetY)
+        val expectedInsetX = if (requestedInset >= 0f) {
+            requestedInset
+        } else {
+            requestedInset.coerceAtLeast(-maxInsetX)
+        }
+        val expectedInsetY = if (requestedInset >= 0f) {
+            requestedInset
+        } else {
+            requestedInset.coerceAtLeast(-maxInsetY)
+        }
+        val expectedExpandedBounds = RectF(smallBounds).apply {
+            inset(-expectedInsetX, -expectedInsetY)
         }
 
         assertTrue("Scale should remain positive when drawable area exists", scale > 0f)
-        assertEquals(0f, normalizedBounds.left, 0.001f)
-        assertEquals(0f, normalizedBounds.top, 0.001f)
 
         val unscaledWidth = normalizedBounds.width() / scale
         val unscaledHeight = normalizedBounds.height() / scale
         assertEquals(
-            "Width after normalization should match clamped inset bounds",
-            expectedInsetBounds.width(),
+            "Width after normalization should match expanded bounds",
+            expectedExpandedBounds.width(),
             unscaledWidth,
             0.001f
         )
         assertEquals(
-            "Height after normalization should match clamped inset bounds",
-            expectedInsetBounds.height(),
+            "Height after normalization should match expanded bounds",
+            expectedExpandedBounds.height(),
             unscaledHeight,
             0.001f
         )
+
+        val scaledMarginX = expectedInsetX * scale
+        val scaledMarginY = expectedInsetY * scale
+        assertEquals(
+            "Centerline should be offset by scaled stroke margin on the X axis",
+            scaledMarginX,
+            normalizedBounds.left,
+            0.001f
+        )
+        assertEquals(
+            "Centerline should be offset by scaled stroke margin on the Y axis",
+            scaledMarginY,
+            normalizedBounds.top,
+            0.001f
+        )
+        assertTrue(
+            "Right edge of normalized bounds should not exceed canvas size",
+            normalizedBounds.right <= canvasSize + 0.001f
+        )
+        assertTrue(
+            "Bottom edge of normalized bounds should not exceed canvas size",
+            normalizedBounds.bottom <= canvasSize + 0.001f
+        )
+    }
+
+    @Test
+    fun `getNormalizedPaths keeps normalized bounds within canvas`() {
+        val resource = createTestDrawingResource(strokeWidth = 12f)
+        val canvasSize = 256f
+
+        val normalizedPaths = resource.getNormalizedPaths(canvasSize)
+        assertTrue(normalizedPaths.isNotEmpty())
+
+        val combinedBounds = RectF()
+        val tmp = RectF()
+        normalizedPaths.forEach { path ->
+            path.computeBounds(tmp, true)
+            combinedBounds.union(tmp)
+        }
+
+        assertTrue(
+            "Normalized bounds should start at or above zero on the X axis",
+            combinedBounds.left >= -0.001f
+        )
+        assertTrue(
+            "Normalized bounds should start at or above zero on the Y axis",
+            combinedBounds.top >= -0.001f
+        )
+        assertTrue(
+            "Normalized bounds should not exceed canvas width",
+            combinedBounds.right <= canvasSize + 0.001f
+        )
+        assertTrue(
+            "Normalized bounds should not exceed canvas height",
+            combinedBounds.bottom <= canvasSize + 0.001f
+        )
+    }
+
+    @Test
+    fun `getNormalizedPathsWithScale recenters degenerate axis`() {
+        val verticalPath = Path().apply {
+            moveTo(5f, 10f)
+            lineTo(5f, 90f)
+        }
+
+        val resource = createTestDrawingResource(
+            paths = listOf(verticalPath),
+            originalBounds = RectF(5f, 10f, 5f, 90f),
+            strokeWidth = 0f
+        )
+
+        val normalizedPaths = resource.getNormalizedPaths(canvasSize = 128f, strokeWidthOverride = 0f)
+        assertTrue(normalizedPaths.isNotEmpty())
+
+        val bounds = RectF().apply { normalizedPaths.first().computeBounds(this, true) }
+        assertEquals(0f, bounds.left, 0.001f)
+        assertEquals(0f, bounds.top, 0.001f)
+        assertEquals(0f, bounds.right, 0.001f)
+        assertEquals(80f, bounds.bottom, 0.001f)
     }
 
     @Test

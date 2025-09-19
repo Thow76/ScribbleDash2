@@ -53,15 +53,21 @@ private fun DrawingResource.calculateNormalizedStrokeWidth(canvasSize: Float): F
         }
     }
 
-    if (bounds.width() <= 0f || bounds.height() <= 0f) {
+    val strokeMargin = strokeWidth / 2f
+    val expandedBounds = RectF(bounds).apply {
+        inset(-strokeMargin, -strokeMargin)
+    }
+
+    val expandedWidth = expandedBounds.width()
+    val expandedHeight = expandedBounds.height()
+
+    if (expandedWidth <= 0f || expandedHeight <= 0f) {
         return max(strokeWidth, 1f)
     }
 
-    val insetWidth = max(bounds.width() - strokeWidth, 1f)
-    val insetHeight = max(bounds.height() - strokeWidth, 1f)
-
-    val scaleX = canvasSize.coerceAtLeast(1f) / insetWidth
-    val scaleY = canvasSize.coerceAtLeast(1f) / insetHeight
+    val normalizedCanvas = canvasSize.coerceAtLeast(1f)
+    val scaleX = normalizedCanvas / expandedWidth
+    val scaleY = normalizedCanvas / expandedHeight
     val scale = min(scaleX, scaleY)
 
     return max(strokeWidth * scale, 1f)
