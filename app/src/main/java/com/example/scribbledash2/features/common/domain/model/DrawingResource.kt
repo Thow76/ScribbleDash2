@@ -67,25 +67,44 @@ data class DrawingResource(
         val originalHeight = sourceBounds.height()
         val maxInsetX = (originalWidth / 2f).coerceAtLeast(0f)
         val maxInsetY = (originalHeight / 2f).coerceAtLeast(0f)
-        val clampedInsetX = requestedInset.coerceAtMost(maxInsetX)
-        val clampedInsetY = requestedInset.coerceAtMost(maxInsetY)
-
-        // Create inset bounds using clamped inset values
-        val insetBounds = RectF(bounds).apply {
-            inset(clampedInsetX, clampedInsetY)
+        val clampedInsetX = if (requestedInset >= 0f) {
+            requestedInset
+        } else {
+            requestedInset.coerceAtLeast(-maxInsetX)
+        }
+        val clampedInsetY = if (requestedInset >= 0f) {
+            requestedInset
+        } else {
+            requestedInset.coerceAtLeast(-maxInsetY)
         }
 
-        if (insetBounds.width() <= 0f || insetBounds.height() <= 0f) {
-            return paths to 1f
+        // Expand bounds so stroke envelope is captured when normalizing
+        val expandedBounds = RectF(bounds).apply {
+            inset(-clampedInsetX, -clampedInsetY)
+        }
+
+        if (expandedBounds.width() <= 0f || expandedBounds.height() <= 0f) {
+            val translationMatrix = Matrix().apply {
+                postTranslate(-bounds.left, -bounds.top)
+            }
+
+            val translatedPaths = mutableListOf<Path>()
+            paths.forEach { originalPath ->
+                val translatedPath = Path()
+                originalPath.transform(translationMatrix, translatedPath)
+                translatedPaths.add(translatedPath)
+            }
+
+            return translatedPaths to 1f
         }
 
         // Calculate scale factor while preserving aspect ratio
-        val scaleX = canvasSize / insetBounds.width()
-        val scaleY = canvasSize / insetBounds.height()
+        val scaleX = canvasSize / expandedBounds.width()
+        val scaleY = canvasSize / expandedBounds.height()
         val scale = minOf(scaleX, scaleY)
 
         val matrix = Matrix().apply {
-            postTranslate(-insetBounds.left, -insetBounds.top)
+            postTranslate(-expandedBounds.left, -expandedBounds.top)
             postScale(scale, scale)
         }
 
