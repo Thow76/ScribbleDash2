@@ -12,6 +12,7 @@ import android.graphics.RectF
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.toArgb
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
@@ -60,7 +61,7 @@ open class DrawingComparer @Inject constructor() {
         val normalized = normalizePaths(userStrokes, resource, difficulty, canvas)
 
         // Render normalized paths to bitmaps for later calculations
-        val userBitmap = renderToBitmap(
+        val scoringUserBitmap = renderToBitmap(
             normalized.userPaths,
             canvas,
             normalized.userScaledStrokeWidthPx
@@ -71,13 +72,15 @@ open class DrawingComparer @Inject constructor() {
             normalized.referenceScaledStrokeWidthPx
         )
 
-        val coverage = calculateCoverage(userBitmap, scoringReferenceBitmap)
-        // Release the scoring reference bitmap now that it has served its purpose
+        val coverage = calculateCoverage(scoringUserBitmap, scoringReferenceBitmap)
+        // Release the scoring bitmaps now that they have served their purpose
+        scoringUserBitmap.recycle()
         scoringReferenceBitmap.recycle()
 
         val displayReferenceBitmap = resource
             .toImageBitmap(canvas.width)
             .asAndroidBitmap()
+        val displayUserBitmap = renderUserDisplayBitmap(userStrokes, canvas)
         val penalty = calculateLengthPenalty(normalized.userPaths, normalized.referencePaths)
         // Both coverage and penalty are expressed as percentages in the 0–100 range.
         val rawScore = coverage - penalty
@@ -88,7 +91,7 @@ open class DrawingComparer @Inject constructor() {
         return ComparisonResult(
             score = roundedScore,
             rating = rating,
-            userBitmap = userBitmap,
+            userBitmap = displayUserBitmap,
             referenceBitmap = displayReferenceBitmap,
         )
     }
@@ -204,6 +207,39 @@ open class DrawingComparer @Inject constructor() {
 
         for (path in paths) {
             canvas.drawPath(path, paint)
+        }
+
+        return bitmap
+    }
+
+    protected open fun renderUserDisplayBitmap(
+        userStrokes: List<DrawingStroke>,
+        canvasSize: Size,
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(
+            canvasSize.width.toInt(),
+            canvasSize.height.toInt(),
+            Bitmap.Config.ARGB_8888
+        )
+
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+
+        if (userStrokes.isEmpty()) {
+            return bitmap
+        }
+
+        val paint = Paint().apply {
+            isAntiAlias = true
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+
+        userStrokes.forEach { stroke ->
+            paint.color = stroke.color.toArgb()
+            paint.strokeWidth = stroke.strokeWidth.coerceAtLeast(1f)
+            canvas.drawPath(stroke.path.asAndroidPath(), paint)
         }
 
         return bitmap

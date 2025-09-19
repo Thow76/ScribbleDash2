@@ -3,8 +3,11 @@ package com.example.scribbledash2.features.drawscreen.domain
 import android.graphics.Bitmap
 import android.graphics.Path as AndroidPath
 import android.graphics.RectF
+import android.graphics.Color as AndroidColor
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.example.scribbledash2.features.common.domain.model.DrawingResource
 import com.example.scribbledash2.features.difficulty.domain.model.DifficultyOption
 import com.example.scribbledash2.features.drawscreen.components.DrawingStroke
@@ -19,6 +22,7 @@ class DrawingComparerNormalizationTest {
 
     private class CapturingDrawingComparer : DrawingComparer() {
         val capturedStrokeWidths = mutableListOf<Float>()
+        var displayBitmap: Bitmap? = null
 
         override fun renderToBitmap(
             paths: List<AndroidPath>,
@@ -27,6 +31,15 @@ class DrawingComparerNormalizationTest {
         ): Bitmap {
             capturedStrokeWidths += scaledStrokeWidthPx
             return super.renderToBitmap(paths, canvasSize, scaledStrokeWidthPx)
+        }
+
+        override fun renderUserDisplayBitmap(
+            userStrokes: List<DrawingStroke>,
+            canvasSize: Size
+        ): Bitmap {
+            val bitmap = super.renderUserDisplayBitmap(userStrokes, canvasSize)
+            displayBitmap = bitmap
+            return bitmap
         }
     }
 
@@ -87,6 +100,66 @@ class DrawingComparerNormalizationTest {
         assertEquals(userStrokes.first().strokeWidth * userScale, expectedUserWidth, 0.0001f)
         val referenceStrokeWidth = difficulty.calculateAdjustedStrokeWidth(userStrokes.first().strokeWidth)
         assertEquals(referenceStrokeWidth * referenceScale, expectedReferenceWidth, 0.0001f)
+
+        result.userBitmap?.recycle()
+        result.referenceBitmap?.recycle()
+    }
+
+    @Test
+    fun `compare returns original stroke rendering for results`() {
+        val comparer = CapturingDrawingComparer()
+        val userPath = Path().apply {
+            moveTo(40f, 60f)
+            lineTo(80f, 60f)
+        }
+        val userStrokes = listOf(
+            DrawingStroke(
+                path = userPath,
+                color = Color.Red,
+                strokeWidth = 12f
+            )
+        )
+
+        val resourcePath = AndroidPath().apply {
+            moveTo(0f, 0f)
+            lineTo(200f, 200f)
+        }
+        val resource = DrawingResource(
+            id = "resource-id",
+            name = "Resource",
+            paths = listOf(resourcePath),
+            originalBounds = RectF(0f, 0f, 200f, 200f),
+            strokeWidth = 10f,
+            category = null
+        )
+
+        val difficulty = DifficultyOption.BEGINNER
+        val canvasSize = 120f
+
+        val result = comparer.compare(userStrokes, resource, difficulty, canvasSize)
+
+        val displayBitmap = comparer.displayBitmap
+        requireNotNull(displayBitmap) { "Expected display bitmap to be captured" }
+        assertTrue(displayBitmap === result.userBitmap)
+
+        var minOpaqueX = displayBitmap.width
+        var maxOpaqueX = -1
+        for (y in 0 until displayBitmap.height) {
+            for (x in 0 until displayBitmap.width) {
+                if (AndroidColor.alpha(displayBitmap.getPixel(x, y)) != 0) {
+                    if (x < minOpaqueX) minOpaqueX = x
+                    if (x > maxOpaqueX) maxOpaqueX = x
+                }
+            }
+        }
+
+        assertTrue("Expected stroke to occupy part of the canvas", maxOpaqueX >= 0)
+        // The rendered stroke should remain near its original horizontal range (~40-80px).
+        assertTrue("Stroke was unexpectedly normalized towards the left edge", minOpaqueX > 10)
+        assertTrue("Stroke was unexpectedly normalized towards the right edge", maxOpaqueX < displayBitmap.width - 10)
+
+        val centerPixel = displayBitmap.getPixel(60, 60)
+        assertEquals(Color.Red.toArgb(), centerPixel)
 
         result.userBitmap?.recycle()
         result.referenceBitmap?.recycle()
