@@ -152,6 +152,75 @@ class DrawingResourceTest {
     }
 
     @Test
+    fun `getNormalizedPathsWithScale handles oversized stroke relative to bounds`() {
+        // Given a resource with bounds smaller than the override stroke width
+        val smallBounds = RectF(0f, 0f, 6f, 7f)
+        val smallPath = Path().apply {
+            moveTo(0f, 0f)
+            lineTo(6f, 7f)
+        }
+        val resource = createTestDrawingResource(
+            paths = listOf(smallPath),
+            originalBounds = smallBounds,
+            strokeWidth = 1f
+        )
+        val canvasSize = 100f
+        val strokeWidthOverride = 12f
+        val extraInset = -3.5f // leave a drawable area after clamping
+
+        val helperMethod = DrawingResource::class.java.getDeclaredMethod(
+            "getNormalizedPathsWithScale",
+            Float::class.javaPrimitiveType!!,
+            java.lang.Float::class.java,
+            Float::class.javaPrimitiveType!!
+        ).apply {
+            isAccessible = true
+        }
+
+        // When
+        val result = helperMethod.invoke(resource, canvasSize, strokeWidthOverride, extraInset) as Pair<*, *>
+        @Suppress("UNCHECKED_CAST")
+        val normalizedPaths = result.first as List<Path>
+        val scale = result.second as Float
+
+        // Then
+        assertTrue("Scale should be non-negative", scale >= 0f)
+        assertTrue("Normalized paths should remain non-empty", normalizedPaths.isNotEmpty())
+
+        val normalizedBounds = RectF().apply {
+            normalizedPaths.first().computeBounds(this, true)
+        }
+
+        val requestedInset = (strokeWidthOverride / 2f) + extraInset
+        val maxInsetX = (smallBounds.width() / 2f).coerceAtLeast(0f)
+        val maxInsetY = (smallBounds.height() / 2f).coerceAtLeast(0f)
+        val expectedInsetX = requestedInset.coerceAtMost(maxInsetX)
+        val expectedInsetY = requestedInset.coerceAtMost(maxInsetY)
+        val expectedInsetBounds = RectF(smallBounds).apply {
+            inset(expectedInsetX, expectedInsetY)
+        }
+
+        assertTrue("Scale should remain positive when drawable area exists", scale > 0f)
+        assertEquals(0f, normalizedBounds.left, 0.001f)
+        assertEquals(0f, normalizedBounds.top, 0.001f)
+
+        val unscaledWidth = normalizedBounds.width() / scale
+        val unscaledHeight = normalizedBounds.height() / scale
+        assertEquals(
+            "Width after normalization should match clamped inset bounds",
+            expectedInsetBounds.width(),
+            unscaledWidth,
+            0.001f
+        )
+        assertEquals(
+            "Height after normalization should match clamped inset bounds",
+            expectedInsetBounds.height(),
+            unscaledHeight,
+            0.001f
+        )
+    }
+
+    @Test
     fun `getNormalizedPaths handles zero extra inset`() {
         // Given
         val resource = createTestDrawingResource()
