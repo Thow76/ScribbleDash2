@@ -226,6 +226,50 @@ class DrawingComparerNormalizationTest {
         result.referenceBitmap?.recycle()
     }
 
+    @Test
+    fun `calculateCoverage returns 100 when bitmaps match`() {
+        val comparer = DrawingComparer()
+        val userBitmap = Bitmap.createBitmap(3, 3, Bitmap.Config.ARGB_8888)
+        val referenceBitmap = Bitmap.createBitmap(3, 3, Bitmap.Config.ARGB_8888)
+
+        for (y in 0 until 3) {
+            for (x in 0 until 3) {
+                if (x == y) {
+                    userBitmap.setPixel(x, y, AndroidColor.BLACK)
+                    referenceBitmap.setPixel(x, y, AndroidColor.BLACK)
+                }
+            }
+        }
+
+        val coverage = invokeCalculateCoverage(comparer, userBitmap, referenceBitmap)
+
+        assertEquals(100f, coverage, 0.0001f)
+
+        userBitmap.recycle()
+        referenceBitmap.recycle()
+    }
+
+    @Test
+    fun `calculateCoverage penalizes missing reference pixels`() {
+        val comparer = DrawingComparer()
+        val userBitmap = Bitmap.createBitmap(4, 1, Bitmap.Config.ARGB_8888)
+        val referenceBitmap = Bitmap.createBitmap(4, 1, Bitmap.Config.ARGB_8888)
+
+        userBitmap.setPixel(0, 0, AndroidColor.BLACK)
+        userBitmap.setPixel(1, 0, AndroidColor.BLACK)
+
+        referenceBitmap.setPixel(0, 0, AndroidColor.BLACK)
+        referenceBitmap.setPixel(1, 0, AndroidColor.BLACK)
+        referenceBitmap.setPixel(2, 0, AndroidColor.BLACK)
+
+        val coverage = invokeCalculateCoverage(comparer, userBitmap, referenceBitmap)
+
+        assertEquals(80f, coverage, 0.0001f)
+
+        userBitmap.recycle()
+        referenceBitmap.recycle()
+    }
+
     private fun extractNormalizedStrokeWidths(
         comparer: DrawingComparer,
         userStrokes: List<DrawingStroke>,
@@ -330,5 +374,19 @@ class DrawingComparerNormalizationTest {
             difficulty,
             Size(canvasSize, canvasSize)
         )
+    }
+
+    private fun invokeCalculateCoverage(
+        comparer: DrawingComparer,
+        userBitmap: Bitmap,
+        referenceBitmap: Bitmap,
+    ): Float {
+        val method = DrawingComparer::class.java.getDeclaredMethod(
+            "calculateCoverage",
+            Bitmap::class.java,
+            Bitmap::class.java,
+        )
+        method.isAccessible = true
+        return method.invoke(comparer, userBitmap, referenceBitmap) as Float
     }
 }
