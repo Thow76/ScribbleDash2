@@ -133,23 +133,24 @@ open class DrawingComparer @Inject constructor() {
 
         // Calculate inset using maximum stroke width
         val userStrokeWidth = userStrokes.maxOf { it.strokeWidth }.takeIf { it > 0f } ?: fallbackStrokeWidth
-        val extraInset = userStrokeWidth / 2f
-        val inset = (userStrokeWidth / 2f) + extraInset
+        val strokeInset = userStrokeWidth
+        val collapsedWidth = userBounds.width() <= 0f
+        val collapsedHeight = userBounds.height() <= 0f
 
         val insetBounds = RectF(userBounds).apply {
-            inset(inset, inset)
-            if (width() <= 0f) {
+            if (collapsedWidth) {
                 val halfWidth = userStrokeWidth / 2f
                 val centerX = userBounds.centerX()
                 left = centerX - halfWidth
                 right = centerX + halfWidth
             }
-            if (height() <= 0f) {
+            if (collapsedHeight) {
                 val halfHeight = userStrokeWidth / 2f
                 val centerY = userBounds.centerY()
                 top = centerY - halfHeight
                 bottom = centerY + halfHeight
             }
+            inset(-strokeInset, -strokeInset)
         }
 
         val maxInsetDimension = maxOf(insetBounds.width(), insetBounds.height()).takeIf { it > 0f } ?: 1f
