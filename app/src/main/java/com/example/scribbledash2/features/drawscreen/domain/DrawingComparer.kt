@@ -250,26 +250,52 @@ open class DrawingComparer @Inject constructor() {
         val width = userBitmap.width
         val height = userBitmap.height
 
-        val userPixels = IntArray(width * height)
-        val referencePixels = IntArray(width * height)
+        val totalPixels = width * height
+        if (totalPixels <= 0) {
+            return 0f
+        }
+
+        val userPixels = IntArray(totalPixels)
+        val referencePixels = IntArray(totalPixels)
 
         userBitmap.getPixels(userPixels, 0, width, 0, 0, width, height)
         referenceBitmap.getPixels(referencePixels, 0, width, 0, 0, width, height)
 
-        var visible = 0
-        var matched = 0
+        var userVisible = 0
+        var referenceVisible = 0
+        var overlap = 0
 
-        for (i in userPixels.indices) {
-            if (Color.alpha(userPixels[i]) != 0) {
-                visible++
-                if (Color.alpha(referencePixels[i]) != 0) {
-                    matched++
-                }
+        for (i in 0 until totalPixels) {
+            val userAlphaVisible = Color.alpha(userPixels[i]) != 0
+            val referenceAlphaVisible = Color.alpha(referencePixels[i]) != 0
+
+            if (userAlphaVisible) {
+                userVisible++
+            }
+            if (referenceAlphaVisible) {
+                referenceVisible++
+            }
+            if (userAlphaVisible && referenceAlphaVisible) {
+                overlap++
             }
         }
 
-        if (visible == 0) return 0f
-        return (matched / visible.toFloat()) * 100f
+        if (userVisible == 0 || overlap == 0) {
+            return 0f
+        }
+        if (referenceVisible == 0) {
+            return 100f
+        }
+
+        val precision = overlap / userVisible.toFloat()
+        val recall = overlap / referenceVisible.toFloat()
+        val denominator = precision + recall
+        if (denominator == 0f) {
+            return 0f
+        }
+
+        val f1Score = (2f * precision * recall) / denominator
+        return (f1Score.coerceIn(0f, 1f)) * 100f
     }
 
     private fun calculateLengthPenalty(userPaths: List<Path>, referencePaths: List<Path>): Float {
