@@ -165,6 +165,67 @@ class DrawingComparerNormalizationTest {
         result.referenceBitmap?.recycle()
     }
 
+    @Test
+    fun `centered stroke normalization maintains proportions and coverage`() {
+        val comparer = DrawingComparer()
+        val composePath = Path().apply {
+            moveTo(30f, 30f)
+            lineTo(70f, 30f)
+            lineTo(70f, 70f)
+            lineTo(30f, 70f)
+            close()
+        }
+        val strokeWidth = 8f
+        val userStrokes = listOf(
+            DrawingStroke(
+                path = composePath,
+                strokeWidth = strokeWidth
+            )
+        )
+
+        val resourcePath = AndroidPath().apply {
+            moveTo(30f, 30f)
+            lineTo(70f, 30f)
+            lineTo(70f, 70f)
+            lineTo(30f, 70f)
+            close()
+        }
+        val resource = DrawingResource(
+            id = "square-id",
+            name = "Square",
+            paths = listOf(resourcePath),
+            originalBounds = RectF(30f, 30f, 70f, 70f),
+            strokeWidth = strokeWidth,
+            category = null
+        )
+
+        val difficulty = DifficultyOption.BEGINNER
+        val canvasSize = 128f
+
+        val normalizedBounds = extractNormalizedUserBounds(
+            comparer,
+            userStrokes,
+            resource,
+            difficulty,
+            canvasSize
+        )
+
+        assertTrue("Expected normalized width to be positive", normalizedBounds.width() > 0f)
+        assertTrue("Expected normalized height to be positive", normalizedBounds.height() > 0f)
+        assertEquals(
+            "Normalized stroke should remain square",
+            normalizedBounds.width(),
+            normalizedBounds.height(),
+            0.0001f
+        )
+
+        val result = comparer.compare(userStrokes, resource, difficulty, canvasSize)
+        assertEquals(100, result.score)
+
+        result.userBitmap?.recycle()
+        result.referenceBitmap?.recycle()
+    }
+
     private fun extractNormalizedStrokeWidths(
         comparer: DrawingComparer,
         userStrokes: List<DrawingStroke>,
@@ -172,20 +233,12 @@ class DrawingComparerNormalizationTest {
         difficulty: DifficultyOption,
         canvasSize: Float
     ): Pair<Float, Float> {
-        val method = DrawingComparer::class.java.getDeclaredMethod(
-            "normalizePaths",
-            List::class.java,
-            DrawingResource::class.java,
-            DifficultyOption::class.java,
-            Size::class.java
-        )
-        method.isAccessible = true
-        val normalized = method.invoke(
+        val normalized = invokeNormalizePaths(
             comparer,
             userStrokes,
             resource,
             difficulty,
-            Size(canvasSize, canvasSize)
+            canvasSize
         )
 
         val userField = normalized.javaClass.getDeclaredField("userScaledStrokeWidthPx").apply {
@@ -207,20 +260,12 @@ class DrawingComparerNormalizationTest {
         difficulty: DifficultyOption,
         canvasSize: Float
     ): Pair<Float, Float> {
-        val method = DrawingComparer::class.java.getDeclaredMethod(
-            "normalizePaths",
-            List::class.java,
-            DrawingResource::class.java,
-            DifficultyOption::class.java,
-            Size::class.java
-        )
-        method.isAccessible = true
-        val normalized = method.invoke(
+        val normalized = invokeNormalizePaths(
             comparer,
             userStrokes,
             resource,
             difficulty,
-            Size(canvasSize, canvasSize)
+            canvasSize
         )
 
         val userScaleField = normalized.javaClass.getDeclaredField("userScale").apply {
@@ -233,5 +278,57 @@ class DrawingComparerNormalizationTest {
         val userScale = userScaleField.get(normalized) as Float
         val referenceScale = referenceScaleField.get(normalized) as Float
         return userScale to referenceScale
+    }
+
+    private fun extractNormalizedUserBounds(
+        comparer: DrawingComparer,
+        userStrokes: List<DrawingStroke>,
+        resource: DrawingResource,
+        difficulty: DifficultyOption,
+        canvasSize: Float
+    ): RectF {
+        val normalized = invokeNormalizePaths(
+            comparer,
+            userStrokes,
+            resource,
+            difficulty,
+            canvasSize
+        )
+
+        val userPathsField = normalized.javaClass.getDeclaredField("userPaths").apply {
+            isAccessible = true
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        val userPaths = userPathsField.get(normalized) as List<AndroidPath>
+        require(userPaths.isNotEmpty()) { "Expected at least one normalized user path" }
+
+        return RectF().also { bounds ->
+            userPaths.first().computeBounds(bounds, true)
+        }
+    }
+
+    private fun invokeNormalizePaths(
+        comparer: DrawingComparer,
+        userStrokes: List<DrawingStroke>,
+        resource: DrawingResource,
+        difficulty: DifficultyOption,
+        canvasSize: Float
+    ): Any {
+        val method = DrawingComparer::class.java.getDeclaredMethod(
+            "normalizePaths",
+            List::class.java,
+            DrawingResource::class.java,
+            DifficultyOption::class.java,
+            Size::class.java
+        )
+        method.isAccessible = true
+        return method.invoke(
+            comparer,
+            userStrokes,
+            resource,
+            difficulty,
+            Size(canvasSize, canvasSize)
+        )
     }
 }
