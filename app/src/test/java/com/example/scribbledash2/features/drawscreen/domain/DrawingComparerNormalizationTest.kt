@@ -360,13 +360,17 @@ class DrawingComparerNormalizationTest {
         difficulty: DifficultyOption,
         canvasSize: Float
     ): Any {
-        val method = DrawingComparer::class.java.getDeclaredMethod(
-            "normalizePaths",
-            List::class.java,
-            DrawingResource::class.java,
-            DifficultyOption::class.java,
-            java.lang.Long.TYPE
-        )
+        val method = DrawingComparer::class.java.declaredMethods.first { candidate ->
+            candidate.name.startsWith("normalizePaths") &&
+                candidate.parameterTypes.contentEquals(
+                    arrayOf(
+                        List::class.java,
+                        DrawingResource::class.java,
+                        DifficultyOption::class.java,
+                        java.lang.Long.TYPE
+                    )
+                )
+        }
         method.isAccessible = true
         return method.invoke(
             comparer,
