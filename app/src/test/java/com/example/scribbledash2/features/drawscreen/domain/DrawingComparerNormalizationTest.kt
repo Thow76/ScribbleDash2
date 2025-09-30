@@ -5,6 +5,7 @@ import android.graphics.Path as AndroidPath
 import android.graphics.RectF
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.util.packFloats
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -372,7 +373,7 @@ class DrawingComparerNormalizationTest {
             userStrokes,
             resource,
             difficulty,
-            Size(canvasSize, canvasSize).packedValue
+            packFloats(canvasSize, canvasSize)
         )
     }
 
