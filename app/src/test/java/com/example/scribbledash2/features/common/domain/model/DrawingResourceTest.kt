@@ -319,6 +319,38 @@ class DrawingResourceTest {
     }
 
     @Test
+    fun `getNormalizedPathsWithScale fabricates fallback bounds for recompute`() {
+        val horizontalPath = Path().apply {
+            moveTo(10f, 15f)
+            lineTo(90f, 15f)
+        }
+
+        val resource = createTestDrawingResource(
+            paths = listOf(horizontalPath),
+            originalBounds = RectF(),
+            strokeWidth = 0f
+        )
+
+        val helperMethod = DrawingResource::class.java.getDeclaredMethod(
+            "getNormalizedPathsWithScale",
+            Float::class.javaPrimitiveType!!,
+            java.lang.Float::class.java,
+            Float::class.javaPrimitiveType!!
+        ).apply {
+            isAccessible = true
+        }
+
+        val result = helperMethod.invoke(resource, 128f, 0f, 0f) as DrawingResource.NormalizedPaths
+
+        assertEquals(1f, result.scale, 0.0001f)
+        val normalizedBounds = RectF().apply { result.paths.first().computeBounds(this, true) }
+        assertEquals(0f, normalizedBounds.left, 0.001f)
+        assertEquals(0f, normalizedBounds.top, 0.001f)
+        assertEquals(80f, normalizedBounds.right, 0.001f)
+        assertEquals(0f, normalizedBounds.bottom, 0.001f)
+    }
+
+    @Test
     fun `getNormalizedPaths handles zero extra inset`() {
         // Given
         val resource = createTestDrawingResource()
