@@ -53,14 +53,59 @@ data class DrawingResource(
 
         // Use original bounds if available, otherwise recompute
         val bounds = RectF(originalBounds)
+        var degenerateAxisDetected = bounds.width() <= 0f || bounds.height() <= 0f
         if (bounds.isEmpty) {
             val tmp = RectF()
+            var minLeft = Float.POSITIVE_INFINITY
+            var minTop = Float.POSITIVE_INFINITY
+            var maxRight = Float.NEGATIVE_INFINITY
+            var maxBottom = Float.NEGATIVE_INFINITY
+            var hasAnyBounds = false
+
             paths.forEach { path ->
                 path.computeBounds(tmp, true)
                 bounds.union(tmp)
+
+                if (!tmp.left.isNaN() && !tmp.top.isNaN()) {
+                    minLeft = minOf(minLeft, tmp.left)
+                    minTop = minOf(minTop, tmp.top)
+                    maxRight = maxOf(maxRight, tmp.right)
+                    maxBottom = maxOf(maxBottom, tmp.bottom)
+                    hasAnyBounds = true
+                }
+
+                if (tmp.width() <= 0f || tmp.height() <= 0f) {
+                    degenerateAxisDetected = true
+                }
             }
+
             if (bounds.isEmpty) {
-                throw IllegalStateException("Unable to compute bounds for resource $id")
+                if (!hasAnyBounds) {
+                    throw IllegalStateException("Unable to compute bounds for resource $id")
+                }
+
+                val epsilon = 1e-3f
+                val fallbackLeft = if (minLeft.isFinite()) minLeft else 0f
+                val fallbackTop = if (minTop.isFinite()) minTop else 0f
+                val fallbackWidth = if ((maxRight - minLeft).isFinite() && (maxRight - minLeft) > 0f) {
+                    maxRight - minLeft
+                } else {
+                    epsilon
+                }
+                val fallbackHeight = if ((maxBottom - minTop).isFinite() && (maxBottom - minTop) > 0f) {
+                    maxBottom - minTop
+                } else {
+                    epsilon
+                }
+
+                bounds.set(
+                    fallbackLeft,
+                    fallbackTop,
+                    fallbackLeft + fallbackWidth,
+                    fallbackTop + fallbackHeight
+                )
+
+                degenerateAxisDetected = true
             }
         }
 
@@ -88,7 +133,11 @@ data class DrawingResource(
             inset(-clampedInsetX, -clampedInsetY)
         }
 
-        if (expandedBounds.width() <= 0f || expandedBounds.height() <= 0f) {
+        if (
+            expandedBounds.width() <= 0f ||
+            expandedBounds.height() <= 0f ||
+            degenerateAxisDetected
+        ) {
             val translationMatrix = Matrix().apply {
                 postTranslate(-bounds.left, -bounds.top)
             }
