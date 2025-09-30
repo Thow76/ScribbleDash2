@@ -8,9 +8,31 @@ import org.junit.Test
 import org.junit.Assert.*
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.lang.reflect.Method
 
 @RunWith(RobolectricTestRunner::class)
 class DrawingResourceTest {
+
+    private val getNormalizedPathsWithScaleMethod: Method by lazy {
+        val targetName = "getNormalizedPathsWithScale"
+        val expectedParamTypes = arrayOf(
+            Float::class.javaPrimitiveType!!,
+            java.lang.Float::class.java,
+            Float::class.javaPrimitiveType!!
+        )
+
+        DrawingResource::class.java.declaredMethods.firstOrNull { method ->
+            method.name.startsWith(targetName) &&
+                method.parameterTypes.size == expectedParamTypes.size &&
+                method.parameterTypes.zip(expectedParamTypes).all { (actual, expected) ->
+                    actual == expected
+                }
+        }?.apply {
+            setAccessible(true)
+        } ?: throw NoSuchMethodException(
+            "Unable to locate $targetName with expected parameter signature"
+        )
+    }
 
     // Helper function to create a basic DrawingResource for testing
     private fun createTestDrawingResource(
@@ -114,14 +136,7 @@ class DrawingResourceTest {
         val canvasSize = 200f
         val resource = createTestDrawingResource(strokeWidth = strokeWidth)
 
-        val helperMethod = DrawingResource::class.java.getDeclaredMethod(
-            "getNormalizedPathsWithScale",
-            Float::class.javaPrimitiveType!!,
-            java.lang.Float::class.java,
-            Float::class.javaPrimitiveType!!
-        ).apply {
-            isAccessible = true
-        }
+        val helperMethod = getNormalizedPathsWithScaleMethod
 
         // When
         val result = helperMethod.invoke(resource, canvasSize, strokeWidth, extraInset)
@@ -181,14 +196,7 @@ class DrawingResourceTest {
         val strokeWidthOverride = 12f
         val extraInset = -3.5f // leave a drawable area after clamping
 
-        val helperMethod = DrawingResource::class.java.getDeclaredMethod(
-            "getNormalizedPathsWithScale",
-            Float::class.javaPrimitiveType!!,
-            java.lang.Float::class.java,
-            Float::class.javaPrimitiveType!!
-        ).apply {
-            isAccessible = true
-        }
+        val helperMethod = getNormalizedPathsWithScaleMethod
 
         // When
         val result = helperMethod.invoke(resource, canvasSize, strokeWidthOverride, extraInset)
@@ -331,14 +339,7 @@ class DrawingResourceTest {
             strokeWidth = 0f
         )
 
-        val helperMethod = DrawingResource::class.java.getDeclaredMethod(
-            "getNormalizedPathsWithScale",
-            Float::class.javaPrimitiveType!!,
-            java.lang.Float::class.java,
-            Float::class.javaPrimitiveType!!
-        ).apply {
-            isAccessible = true
-        }
+        val helperMethod = getNormalizedPathsWithScaleMethod
 
         val result = helperMethod.invoke(resource, 128f, 0f, 0f) as DrawingResource.NormalizedPaths
 
