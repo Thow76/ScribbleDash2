@@ -364,7 +364,7 @@ class DrawingComparerNormalizationTest {
             List::class.java,
             DrawingResource::class.java,
             DifficultyOption::class.java,
-            Size::class.java
+            java.lang.Long.TYPE
         )
         method.isAccessible = true
         return method.invoke(
@@ -372,7 +372,7 @@ class DrawingComparerNormalizationTest {
             userStrokes,
             resource,
             difficulty,
-            Size(canvasSize, canvasSize)
+            Size(canvasSize, canvasSize).packedValue
         )
     }
 
