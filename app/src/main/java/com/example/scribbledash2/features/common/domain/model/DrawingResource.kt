@@ -4,6 +4,7 @@ import android.graphics.Matrix
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.RectF
+import kotlin.math.abs
 
 /**
  * Represents a drawing resource loaded from SVG assets for the comparison algorithm.
@@ -51,62 +52,100 @@ data class DrawingResource(
             return NormalizedPaths(emptyList(), 1f)
         }
 
-        // Use original bounds if available, otherwise recompute
         val bounds = RectF(originalBounds)
+        val tmpBounds = RectF()
+        val contentBounds = RectF()
+        var hasAnyBounds = false
+        var minLeft = Float.POSITIVE_INFINITY
+        var minTop = Float.POSITIVE_INFINITY
+        var maxRight = Float.NEGATIVE_INFINITY
+        var maxBottom = Float.NEGATIVE_INFINITY
+
         var degenerateAxisDetected = bounds.width() <= 0f || bounds.height() <= 0f
-        if (bounds.isEmpty) {
-            val tmp = RectF()
-            var minLeft = Float.POSITIVE_INFINITY
-            var minTop = Float.POSITIVE_INFINITY
-            var maxRight = Float.NEGATIVE_INFINITY
-            var maxBottom = Float.NEGATIVE_INFINITY
-            var hasAnyBounds = false
 
-            paths.forEach { path ->
-                path.computeBounds(tmp, true)
-                bounds.union(tmp)
+        paths.forEach { path ->
+            path.computeBounds(tmpBounds, true)
 
-                if (!tmp.left.isNaN() && !tmp.top.isNaN()) {
-                    minLeft = minOf(minLeft, tmp.left)
-                    minTop = minOf(minTop, tmp.top)
-                    maxRight = maxOf(maxRight, tmp.right)
-                    maxBottom = maxOf(maxBottom, tmp.bottom)
-                    hasAnyBounds = true
+            if (!tmpBounds.left.isNaN() && !tmpBounds.top.isNaN()) {
+                if (bounds.isEmpty) {
+                    bounds.union(tmpBounds)
                 }
 
-                if (tmp.width() <= 0f || tmp.height() <= 0f) {
-                    degenerateAxisDetected = true
+                if (!hasAnyBounds) {
+                    contentBounds.set(tmpBounds)
+                } else {
+                    contentBounds.union(tmpBounds)
                 }
+
+                minLeft = minOf(minLeft, tmpBounds.left)
+                minTop = minOf(minTop, tmpBounds.top)
+                maxRight = maxOf(maxRight, tmpBounds.right)
+                maxBottom = maxOf(maxBottom, tmpBounds.bottom)
+                hasAnyBounds = true
             }
 
-            if (bounds.isEmpty) {
-                if (!hasAnyBounds) {
-                    throw IllegalStateException("Unable to compute bounds for resource $id")
-                }
-
-                val epsilon = 1e-3f
-                val fallbackLeft = if (minLeft.isFinite()) minLeft else 0f
-                val fallbackTop = if (minTop.isFinite()) minTop else 0f
-                val fallbackWidth = if ((maxRight - minLeft).isFinite() && (maxRight - minLeft) > 0f) {
-                    maxRight - minLeft
-                } else {
-                    epsilon
-                }
-                val fallbackHeight = if ((maxBottom - minTop).isFinite() && (maxBottom - minTop) > 0f) {
-                    maxBottom - minTop
-                } else {
-                    epsilon
-                }
-
-                bounds.set(
-                    fallbackLeft,
-                    fallbackTop,
-                    fallbackLeft + fallbackWidth,
-                    fallbackTop + fallbackHeight
-                )
-
+            if (tmpBounds.width() <= 0f || tmpBounds.height() <= 0f) {
                 degenerateAxisDetected = true
             }
+        }
+
+        if (bounds.isEmpty) {
+            if (!hasAnyBounds) {
+                throw IllegalStateException("Unable to compute bounds for resource $id")
+            }
+
+            val epsilon = 1e-3f
+            val fallbackLeft = if (minLeft.isFinite()) minLeft else 0f
+            val fallbackTop = if (minTop.isFinite()) minTop else 0f
+            val fallbackWidth = if ((maxRight - minLeft).isFinite() && (maxRight - minLeft) > 0f) {
+                maxRight - minLeft
+            } else {
+                epsilon
+            }
+            val fallbackHeight = if ((maxBottom - minTop).isFinite() && (maxBottom - minTop) > 0f) {
+                maxBottom - minTop
+            } else {
+                epsilon
+            }
+
+            bounds.set(
+                fallbackLeft,
+                fallbackTop,
+                fallbackLeft + fallbackWidth,
+                fallbackTop + fallbackHeight
+            )
+
+            degenerateAxisDetected = true
+        }
+
+        val canonicalMatrix: Matrix? = if (!originalBounds.isEmpty && !contentBounds.isEmpty) {
+            val epsilon = 1e-3f
+            val differs =
+                abs(contentBounds.left - originalBounds.left) > epsilon ||
+                    abs(contentBounds.top - originalBounds.top) > epsilon ||
+                    abs(contentBounds.right - originalBounds.right) > epsilon ||
+                    abs(contentBounds.bottom - originalBounds.bottom) > epsilon
+
+            val contentWidth = contentBounds.width()
+            val contentHeight = contentBounds.height()
+            val originalWidth = originalBounds.width()
+            val originalHeight = originalBounds.height()
+
+            if (
+                differs &&
+                contentWidth > epsilon &&
+                contentHeight > epsilon &&
+                originalWidth > epsilon &&
+                originalHeight > epsilon
+            ) {
+                Matrix().apply {
+                    setRectToRect(contentBounds, originalBounds, Matrix.ScaleToFit.FILL)
+                }
+            } else {
+                null
+            }
+        } else {
+            null
         }
 
         val strokeForInset = strokeWidthOverride ?: strokeWidth
@@ -138,9 +177,8 @@ data class DrawingResource(
             expandedBounds.height() <= 0f ||
             degenerateAxisDetected
         ) {
-            val translationMatrix = Matrix().apply {
-                postTranslate(-bounds.left, -bounds.top)
-            }
+            val translationMatrix = canonicalMatrix?.let { Matrix(it) } ?: Matrix()
+            translationMatrix.postTranslate(-bounds.left, -bounds.top)
 
             val translatedPaths = mutableListOf<Path>()
             paths.forEach { originalPath ->
@@ -157,10 +195,9 @@ data class DrawingResource(
         val scaleY = canvasSize / expandedBounds.height()
         val scale = minOf(scaleX, scaleY)
 
-        val matrix = Matrix().apply {
-            postTranslate(-expandedBounds.left, -expandedBounds.top)
-            postScale(scale, scale)
-        }
+        val matrix = canonicalMatrix?.let { Matrix(it) } ?: Matrix()
+        matrix.postTranslate(-expandedBounds.left, -expandedBounds.top)
+        matrix.postScale(scale, scale)
 
         val normalizedPaths = mutableListOf<Path>()
         paths.forEach { originalPath ->
