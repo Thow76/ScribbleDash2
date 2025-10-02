@@ -197,8 +197,11 @@ data class DrawingResource(
         } ?: RectF(bounds)
 
         var geometryBounds = RectF(canonicalBounds)
-        val oversizeX = requestedInset > maxInsetX
-        val oversizeY = requestedInset > maxInsetY
+        val strokeEnvelope = strokeForInset / 2f
+        val positiveRequestedInset = requestedInset.coerceAtLeast(0f)
+        val oversizeThreshold = maxOf(strokeEnvelope, positiveRequestedInset)
+        val oversizeX = oversizeThreshold > maxInsetX
+        val oversizeY = oversizeThreshold > maxInsetY
         val expansionMatrix = Matrix()
         var expansionApplied = false
 
