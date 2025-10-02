@@ -190,11 +190,11 @@ data class DrawingResource(
             return NormalizedPaths(translatedPaths, 1f)
         }
 
-        val canonicalBounds = RectF(bounds).apply {
-            canonicalMatrix?.let { matrix ->
+        val canonicalBounds = canonicalMatrix?.let { matrix ->
+            RectF(contentBounds).apply {
                 matrix.mapRect(this)
             }
-        }
+        } ?: RectF(bounds)
 
         var geometryBounds = RectF(canonicalBounds)
         val oversizeX = requestedInset > maxInsetX
