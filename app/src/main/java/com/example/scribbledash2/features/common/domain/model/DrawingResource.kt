@@ -190,13 +190,101 @@ data class DrawingResource(
             return NormalizedPaths(translatedPaths, 1f)
         }
 
+        val canonicalBounds = RectF(bounds).apply {
+            canonicalMatrix?.let { matrix ->
+                matrix.mapRect(this)
+            }
+        }
+
+        var geometryBounds = RectF(canonicalBounds)
+        val oversizeX = requestedInset > maxInsetX
+        val oversizeY = requestedInset > maxInsetY
+        val expansionMatrix = Matrix()
+        var expansionApplied = false
+
+        if (oversizeX || oversizeY) {
+            val targetWidth = sourceBounds.width() + (2f * clampedInsetX)
+            val targetHeight = sourceBounds.height() + (2f * clampedInsetY)
+
+            val currentWidth = geometryBounds.width()
+            val currentHeight = geometryBounds.height()
+            val pivotX = geometryBounds.centerX()
+            val pivotY = geometryBounds.centerY()
+
+            val scaleX = if (oversizeX && currentWidth > 0f) {
+                targetWidth / currentWidth
+            } else {
+                1f
+            }
+            val scaleY = if (oversizeY && currentHeight > 0f) {
+                targetHeight / currentHeight
+            } else {
+                1f
+            }
+
+            if (scaleX != 1f || scaleY != 1f) {
+                val scaleMatrix = Matrix().apply {
+                    setScale(scaleX, scaleY, pivotX, pivotY)
+                }
+                expansionMatrix.postConcat(scaleMatrix)
+                scaleMatrix.mapRect(geometryBounds)
+                expansionApplied = true
+            }
+
+            val targetCenterX = sourceBounds.centerX()
+            val targetCenterY = sourceBounds.centerY()
+            val translateX = if (oversizeX) targetCenterX - geometryBounds.centerX() else 0f
+            val translateY = if (oversizeY) targetCenterY - geometryBounds.centerY() else 0f
+            if (translateX != 0f || translateY != 0f) {
+                expansionMatrix.postTranslate(translateX, translateY)
+                geometryBounds.offset(translateX, translateY)
+                expansionApplied = true
+            }
+
+            if (oversizeX && currentWidth == 0f) {
+                val halfWidth = targetWidth / 2f
+                geometryBounds.left = targetCenterX - halfWidth
+                geometryBounds.right = targetCenterX + halfWidth
+            }
+            if (oversizeY && currentHeight == 0f) {
+                val halfHeight = targetHeight / 2f
+                geometryBounds.top = targetCenterY - halfHeight
+                geometryBounds.bottom = targetCenterY + halfHeight
+            }
+        }
+
+        val translationX = clampedInsetX - geometryBounds.left
+        val translationY = clampedInsetY - geometryBounds.top
+
+        val expandedWidth = geometryBounds.width() + (2f * clampedInsetX)
+        val expandedHeight = geometryBounds.height() + (2f * clampedInsetY)
+        if (expandedWidth <= 0f || expandedHeight <= 0f) {
+            val translationMatrix = canonicalMatrix?.let { Matrix(it) } ?: Matrix()
+            if (expansionApplied) {
+                translationMatrix.postConcat(expansionMatrix)
+            }
+            translationMatrix.postTranslate(translationX, translationY)
+
+            val translatedPaths = mutableListOf<Path>()
+            paths.forEach { originalPath ->
+                val translatedPath = Path()
+                originalPath.transform(translationMatrix, translatedPath)
+                translatedPaths.add(translatedPath)
+            }
+
+            return NormalizedPaths(translatedPaths, 1f)
+        }
+
         // Calculate scale factor while preserving aspect ratio
-        val scaleX = canvasSize / expandedBounds.width()
-        val scaleY = canvasSize / expandedBounds.height()
+        val scaleX = canvasSize / expandedWidth
+        val scaleY = canvasSize / expandedHeight
         val scale = minOf(scaleX, scaleY)
 
         val matrix = canonicalMatrix?.let { Matrix(it) } ?: Matrix()
-        matrix.postTranslate(-expandedBounds.left, -expandedBounds.top)
+        if (expansionApplied) {
+            matrix.postConcat(expansionMatrix)
+        }
+        matrix.postTranslate(translationX, translationY)
         matrix.postScale(scale, scale)
 
         val normalizedPaths = mutableListOf<Path>()
